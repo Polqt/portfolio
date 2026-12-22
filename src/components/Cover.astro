@@ -1,360 +1,150 @@
 ---
-// One art-directed campaign composition per project. Layers carry data-z (parallax depth);
-// ui.ts moves them with a spring on pointer or press (the "Live Photo" behaviour).
+// One composition per project, built from that project's own material:
+// Tallyo: the real island floating over the real window. Queezy: three real screens of one study loop.
+// Spillway: a spill, drawn. Wobbl: one real telephone chain. Mochi: real engine output, typeset.
+// Layers carry data-z for the spring parallax in ui.ts.
 import { Image } from 'astro:assets';
-import chronoToday from '@/assets/work/chrono-today.png';
-import chronoJobs from '@/assets/work/chrono-jobs.png';
-import queezyLibrary from '@/assets/work/queezy-library.png';
-import queezyQuestion from '@/assets/work/queezy-question.png';
-import queezyMastery from '@/assets/work/queezy-mastery.png';
-import spillwayFlow from '@/assets/work/spillway-flow.png';
-import spillwayProviders from '@/assets/work/spillway-providers.png';
-import wobblDraw from '@/assets/work/wobbl-draw.png';
-import wobblLobby from '@/assets/work/wobbl-lobby.png';
-import wobblReveal from '@/assets/work/wobbl-reveal.png';
+import tallyoIsland from '@/assets/work/tallyo/island.png';
+import tallyoWindow from '@/assets/work/tallyo/window.png';
+import queezyDetail from '@/assets/work/queezy/detail.png';
+import queezyAnswer from '@/assets/work/queezy/answer.png';
+import queezyRecall from '@/assets/work/queezy/recall.png';
+import wobblDuck from '@/assets/work/wobbl/duck.png';
 
 type Props = { name: string; alt: string; eager?: boolean; sizes?: string };
 const { name, alt, eager = false, sizes = '(min-width: 60rem) 60rem, 100vw' } = Astro.props;
 const loading = eager ? 'eager' : 'lazy';
-const widths = [640, 960, 1280, 1600];
+const img = { alt: '', loading, format: 'webp' } as const;
+const rows = [
+  ['Spendable balance', '₱12,520.50'],
+  ['Bills before payday', '−4,015.00'],
+  ['Essentials, 5 days', '−1,750.00'],
+  ['Set aside', '−1,000.00'],
+  ['Buffer', '−500.00'],
+];
 ---
 
 <div class="cv" data-p={name.toLowerCase()} role="img" aria-label={alt}>
-  {name === 'Chrono' && (
+  {name === 'Tallyo' && (
     <>
-      <div class="l glow" data-z="2"></div>
-      <p class="h l" data-z="6">Time that<br />survives a crash.</p>
-      <p class="m l" data-z="4">Tallyo · Windows · local-first</p>
-      <Image class="l back" data-z="10" src={chronoJobs} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l front" data-z="18" src={chronoToday} alt="" {widths} {sizes} {loading} format="webp" />
+      <Image class="l win" data-z="6" src={tallyoWindow} widths={[960, 1600]} {sizes} {...img} />
+      <Image class="l isl" data-z="18" src={tallyoIsland} widths={[640, 1038]} {sizes} {...img} />
     </>
   )}
   {name === 'Queezy' && (
     <>
-      <p class="h l" data-z="6">Every answer<br />cites its <em>page.</em></p>
-      <p class="m l" data-z="4">Study PDF in, quiz out</p>
-      <Image class="l ph a" data-z="8" src={queezyLibrary} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l ph c" data-z="12" src={queezyMastery} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l ph b" data-z="18" src={queezyQuestion} alt="" {widths} {sizes} {loading} format="webp" />
+      <Image class="l ph a" data-z="8" src={queezyDetail} widths={[320, 640]} {sizes} {...img} />
+      <Image class="l ph c" data-z="8" src={queezyRecall} widths={[320, 640]} {sizes} {...img} />
+      <Image class="l ph b" data-z="16" src={queezyAnswer} widths={[400, 780]} {sizes} {...img} />
     </>
   )}
   {name === 'Spillway' && (
-    <>
-      <div class="l grid" data-z="2"></div>
-      <p class="h l" data-z="6">One binary.<br />No telemetry.</p>
-      <p class="m l" data-z="4">Go · self-hosted · LLM gateway</p>
-      <Image class="l win back" data-z="10" src={spillwayProviders} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l win front" data-z="18" src={spillwayFlow} alt="" {widths} {sizes} {loading} format="webp" />
-    </>
+    <svg class="l sch" data-z="6" viewBox="0 0 300 200" fill="none" aria-hidden="true">
+      <g class="ln">
+        <path d="M70 100H104" />
+        <path d="M164 92C186 92 184 46 206 46" class="dead" />
+        <path d="M164 100H206" class="hot" />
+        <path d="M164 108C186 108 184 154 206 154" class="idle" />
+      </g>
+      <path class="hot" d="m200 96 6 4-6 4M76 96l-6 4 6 4" />
+      <path class="bad" d="m180 63 9 9m0-9-9 9" />
+      <rect x="18" y="84" width="52" height="32" rx="5" />
+      <rect x="104" y="70" width="60" height="60" rx="6" class="core" />
+      <rect x="206" y="30" width="76" height="32" rx="5" class="idle" />
+      <rect x="206" y="84" width="76" height="32" rx="5" class="hot" />
+      <rect x="206" y="138" width="76" height="32" rx="5" class="idle" />
+      <g class="t">
+        <text x="44" y="103.5">client</text>
+        <text x="134" y="103.5" class="big">spillway</text>
+        <text x="244" y="50" class="bad">429</text>
+        <text x="244" y="104">answers</text>
+        <text x="244" y="158" class="mu">not tried</text>
+      </g>
+    </svg>
   )}
   {name === 'Wobbl' && (
     <>
-      <div class="l blob b1" data-z="3"></div>
-      <div class="l blob b2" data-z="5"></div>
-      <p class="h l" data-z="6">Pass it on.<br />Make it weird.</p>
-      <p class="tag l" data-z="14">3 to 12 players</p>
-      <Image class="l card a" data-z="8" src={wobblReveal} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l card c" data-z="12" src={wobblDraw} alt="" {widths} {sizes} {loading} format="webp" />
-      <Image class="l card b" data-z="18" src={wobblLobby} alt="" {widths} {sizes} {loading} format="webp" />
+      <p class="l say a" data-z="10"><span>Ada wrote</span>A duck who became a wizard</p>
+      <Image class="l draw" data-z="16" src={wobblDuck} widths={[480, 960]} {sizes} {...img} />
+      <p class="l say b" data-z="24"><span>Cy read it as</span>A goose casting a very serious spell</p>
     </>
   )}
   {name === 'Mochi' && (
     <>
-      <div class="l disc" data-z="3"></div>
-      <p class="h l" data-z="6">What can I<br /><em>safely</em> spend<br />today?</p>
-      <p class="pill l" data-z="10">Safe to spend today</p>
-      <img class="l o jar" data-z="12" src="/work/mochi/jar.svg" alt="" width="200" height="200" loading={loading} />
-      <img class="l o wallet" data-z="9" src="/work/mochi/wallet.svg" alt="" width="200" height="200" loading={loading} />
-      <img class="l o coin" data-z="22" src="/work/mochi/coin.svg" alt="" width="200" height="200" loading={loading} />
-      <img class="l mascot" data-z="16" src="/work/mochi/wave.svg" alt="" width="200" height="200" loading={loading} />
+      <p class="l m" data-z="5">Safe to spend until Monday</p>
+      <p class="l big" data-z="10">₱5,255.50</p>
+      <dl class="l sum" data-z="5">
+        {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+      </dl>
+      <img class="l mascot" data-z="18" src="/work/mochi/wave.svg" alt="" width="200" height="200" {loading} />
     </>
   )}
 </div>
 
 <style is:global>
-  /* Canvas: everything sizes in cqw so a cover is the same picture at any width. */
+  /* Canvas: everything sizes in cqw, so a cover is the same picture at any width. */
   .cv {
-    --r: 1.6cqw;
     container-type: inline-size;
     position: relative;
     overflow: hidden;
     aspect-ratio: 3 / 2;
-    border-radius: 12px;
+    border-radius: 10px;
     isolation: isolate;
     background: var(--cv-bg);
     color: var(--cv-ink);
     user-select: none;
   }
-  .cv .l {
-    position: absolute;
-    margin: 0;
-    will-change: translate;
-  }
-  .cv .h {
-    left: 6cqw;
-    top: 6cqw;
-    font-size: 6.4cqw;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    font-weight: 600;
-    z-index: 3;
-  }
-  .cv .m {
-    left: 6cqw;
-    bottom: 5cqw;
-    font: 500 1.7cqw/1 var(--mono);
-    letter-spacing: 0.02em;
-    opacity: 0.6;
-    z-index: 3;
-  }
-  .cv img {
-    display: block;
-    max-width: none;
-    height: auto;
-  }
+  .cv .l { position: absolute; margin: 0; will-change: translate; }
+  .cv img, .cv svg { display: block; max-width: none; height: auto; }
 
-  /* Chrono: precision. Graphite, one cool light, hairlines, a dense product window. */
-  .cv[data-p='chrono'] {
-    --cv-bg: #0a0a0c;
-    --cv-ink: #f5f5f7;
-    background: radial-gradient(120% 90% at 78% 0%, #23262c 0%, #0a0a0c 62%);
-  }
-  .cv[data-p='chrono'] .h {
-    font-weight: 600;
-    letter-spacing: -0.05em;
-  }
-  .cv[data-p='chrono'] .glow {
-    inset: -20% -10% auto 40%;
-    height: 80%;
-    background: radial-gradient(closest-side, rgb(125 211 252 / 0.16), transparent);
-  }
-  .cv[data-p='chrono'] .front,
-  .cv[data-p='chrono'] .back {
-    border-radius: 1.2cqw;
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.12),
-      0 4cqw 9cqw -2cqw rgb(0 0 0 / 0.85);
-  }
-  .cv[data-p='chrono'] .front {
-    width: 66cqw;
-    left: 38cqw;
-    top: 26cqw;
-    transform: perspective(160cqw) rotateY(-9deg) rotateX(3deg);
-    z-index: 2;
-  }
-  .cv[data-p='chrono'] .back {
-    width: 52cqw;
-    left: 46cqw;
-    top: 8cqw;
-    opacity: 0.55;
-    transform: perspective(160cqw) rotateY(-9deg) rotateX(3deg);
-    z-index: 1;
-  }
+  /* Tallyo: one soft light from above; the island sits over the window it saves you from opening. */
+  .cv[data-p='tallyo'] { --cv-bg: radial-gradient(90% 70% at 50% 0%, #34363d, #16171a 60%, #0c0c0e); --cv-ink: #f4f4f6; }
+  .cv[data-p='tallyo'] .win { left: 9cqw; top: 29cqw; width: 82cqw; border-radius: 1.4cqw; box-shadow: 0 0 0 1px #2c2e34, 0 4cqw 9cqw rgb(0 0 0 / .6); }
+  .cv[data-p='tallyo'] .isl { left: 19cqw; top: 6cqw; width: 62cqw; filter: drop-shadow(0 3cqw 3.5cqw rgb(0 0 0 / .65)); }
 
-  /* Queezy: warm and educational. Paper, serif, tomato, soft phone stack. */
-  .cv[data-p='queezy'] {
-    --cv-bg: #f1e4cc;
-    --cv-ink: #2a1c10;
-    background: radial-gradient(90% 90% at 80% 100%, #f8eed9, #f1e4cc);
-  }
-  .cv[data-p='queezy'] .h {
-    font-family: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    font-size: 6.2cqw;
-  }
-  .cv[data-p='queezy'] .h em {
-    color: #c8431b;
-    font-style: italic;
-  }
-  .cv[data-p='queezy'] .ph {
-    width: 21cqw;
-    aspect-ratio: 780 / 1300;
-    object-fit: cover;
-    object-position: top;
-    border-radius: 2.4cqw;
-    border: 0.45cqw solid #2a1c10;
-    box-shadow: 0 3cqw 6cqw -2cqw rgb(74 40 10 / 0.45);
-    background: #f7f5f0;
-  }
-  .cv[data-p='queezy'] .a {
-    left: 50cqw;
-    top: 12cqw;
-    transform: rotate(-7deg);
-  }
-  .cv[data-p='queezy'] .c {
-    left: 83cqw;
-    top: 14cqw;
-    transform: rotate(7deg);
-  }
-  .cv[data-p='queezy'] .b {
-    left: 66cqw;
-    top: 7cqw;
-    z-index: 2;
-  }
+  /* Queezy: warm paper, three moments of one study loop, the answer in front. */
+  .cv[data-p='queezy'] { --cv-bg: radial-gradient(80% 90% at 50% 10%, #fbf6ea, #ece3cf); --cv-ink: #2a2118; }
+  .cv[data-p='queezy'] .ph { border: .45cqw solid #1e1b16; border-radius: 3.6cqw; box-shadow: 0 3cqw 6cqw rgb(70 45 10 / .22); }
+  .cv[data-p='queezy'] .a { left: 10cqw; top: 15cqw; width: 25cqw; }
+  .cv[data-p='queezy'] .c { right: 10cqw; top: 15cqw; width: 25cqw; }
+  .cv[data-p='queezy'] .b { left: 35.5cqw; top: 5cqw; width: 29cqw; box-shadow: 0 4cqw 8cqw rgb(70 45 10 / .34); }
 
-  /* Spillway: sophisticated and technical. Deep teal, blueprint grid, mono captions. */
-  .cv[data-p='spillway'] {
-    --cv-bg: #041b1a;
-    --cv-ink: #e6fffb;
-    background: linear-gradient(160deg, #052a28, #03100f);
-  }
-  .cv[data-p='spillway'] .grid {
-    inset: -10%;
-    background:
-      linear-gradient(rgb(94 234 212 / 0.07) 1px, transparent 1px) 0 0 / 4cqw 4cqw,
-      linear-gradient(90deg, rgb(94 234 212 / 0.07) 1px, transparent 1px) 0 0 / 4cqw 4cqw;
-    mask-image: radial-gradient(70% 70% at 70% 60%, #000, transparent);
-  }
-  .cv[data-p='spillway'] .h {
-    letter-spacing: -0.05em;
-    font-weight: 600;
-  }
-  .cv[data-p='spillway'] .m {
-    color: #5eead4;
-    opacity: 0.85;
-  }
-  .cv[data-p='spillway'] .win {
-    border-radius: 1.2cqw;
-    box-shadow:
-      0 0 0 1px rgb(94 234 212 / 0.35),
-      0 0 9cqw rgb(20 184 166 / 0.28),
-      0 4cqw 8cqw -2cqw rgb(0 0 0 / 0.7);
-  }
-  .cv[data-p='spillway'] .front {
-    width: 64cqw;
-    left: 33cqw;
-    top: 22cqw;
-    z-index: 2;
-  }
-  .cv[data-p='spillway'] .back {
-    width: 40cqw;
-    left: 54cqw;
-    top: 6cqw;
-    opacity: 0.5;
-    z-index: 1;
-  }
+  /* Spillway: a whiteboard moment. One provider refuses, the next one answers. */
+  .cv[data-p='spillway'] { --cv-bg: #101516; --cv-ink: #dfe7e6; }
+  .cv[data-p='spillway'] .sch { inset: 0; width: 100%; height: 100%; stroke: #7d8c8d; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cv[data-p='spillway'] .core { stroke: #dfe7e6; stroke-width: 1.6; }
+  .cv[data-p='spillway'] .hot { stroke: #5fd3c4; stroke-width: 1.8; }
+  .cv[data-p='spillway'] .dead { stroke: #e08a64; stroke-dasharray: 4 4; }
+  .cv[data-p='spillway'] .idle { stroke: #3d494b; }
+  .cv[data-p='spillway'] path.bad { stroke: #e08a64; stroke-width: 1.8; }
+  .cv[data-p='spillway'] .t { stroke: none; fill: var(--cv-ink); font: 500 10px var(--mono); text-anchor: middle; }
+  .cv[data-p='spillway'] .t .big { font-size: 11px; font-weight: 600; }
+  .cv[data-p='spillway'] .t .bad { fill: #e08a64; }
+  .cv[data-p='spillway'] .t .mu { fill: #6b7a7c; }
 
-  /* Wobbl: playful and creative. Sky blue, chunky radii, tilted cards, one sticker. */
-  .cv[data-p='wobbl'] {
-    --cv-bg: #d6e6ff;
-    --cv-ink: #131a33;
-    background: linear-gradient(180deg, #eaf2ff, #cfe2ff);
-  }
-  .cv[data-p='wobbl'] .h {
-    font-weight: 800;
-    letter-spacing: -0.055em;
-    font-size: 7cqw;
-  }
-  .cv[data-p='wobbl'] .blob {
-    border-radius: 50%;
-    filter: blur(1px);
-  }
-  .cv[data-p='wobbl'] .b1 {
-    width: 30cqw;
-    height: 30cqw;
-    right: -6cqw;
-    top: -8cqw;
-    background: #ffd9ec;
-  }
-  .cv[data-p='wobbl'] .b2 {
-    width: 22cqw;
-    height: 22cqw;
-    left: 40cqw;
-    bottom: -10cqw;
-    background: #ffe9a8;
-  }
-  .cv[data-p='wobbl'] .card {
-    width: 40cqw;
-    border-radius: 2.4cqw;
-    border: 0.7cqw solid #fff;
-    box-shadow: 0 3cqw 6cqw -2cqw rgb(60 90 200 / 0.45);
-  }
-  .cv[data-p='wobbl'] .a {
-    left: 62cqw;
-    top: 6cqw;
-    transform: rotate(5deg);
-  }
-  .cv[data-p='wobbl'] .c {
-    left: 54cqw;
-    top: 36cqw;
-    transform: rotate(-4deg);
-  }
-  .cv[data-p='wobbl'] .b {
-    left: 22cqw;
-    top: 34cqw;
-    transform: rotate(-9deg);
-    z-index: 2;
-  }
-  .cv .tag {
-    left: 6cqw;
-    top: 28cqw;
-    padding: 1.1cqw 2.2cqw;
-    border-radius: 99px;
-    background: #ffd84d;
-    color: #3a2a00;
-    font: 800 2.1cqw/1 var(--sans);
-    transform: rotate(-6deg);
-    z-index: 3;
-  }
+  /* Wobbl: a sentence goes in, a different one comes out. */
+  .cv[data-p='wobbl'] { --cv-bg: #f4eee2; --cv-ink: #211d1a; }
+  .cv[data-p='wobbl'] .draw { left: 23cqw; top: 12.5cqw; width: 54cqw; border-radius: 2.6cqw; rotate: -1.5deg; box-shadow: 0 0 0 1px #ddd3bf, 0 3cqw 6cqw rgb(80 60 30 / .16); }
+  .cv[data-p='wobbl'] .say { z-index: 2; max-width: 36cqw; padding: 1.8cqw 2.4cqw; border-radius: 2cqw; font: 600 3cqw/1.2 Georgia, serif; box-shadow: 0 1.6cqw 3.6cqw rgb(80 60 30 / .18); }
+  .cv[data-p='wobbl'] .say span { display: block; margin-bottom: .5cqw; font: 500 1.7cqw var(--sans); opacity: .65; }
+  .cv[data-p='wobbl'] .a { left: 5cqw; top: 5cqw; background: #fffdf8; rotate: -2deg; }
+  .cv[data-p='wobbl'] .b { right: 5cqw; bottom: 5cqw; background: #e6ff66; rotate: 2deg; }
 
-  /* Mochi: soft and financial. Cream canvas, one blue, rounded type, a mascot. Illustration only, no invented UI. */
-  .cv[data-p='mochi'] {
-    --cv-bg: #fbf8f3;
-    --cv-ink: #1f1c19;
-  }
-  .cv[data-p='mochi'] .h {
-    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', var(--sans);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    font-size: 6.4cqw;
-    line-height: 1.08;
-  }
-  .cv[data-p='mochi'] .h em {
-    font-style: normal;
-    color: #2f4fd9;
-  }
-  .cv[data-p='mochi'] .disc {
-    width: 66cqw;
-    height: 66cqw;
-    right: -12cqw;
-    top: -4cqw;
-    border-radius: 50%;
-    background: #e8edff;
-  }
-  .cv[data-p='mochi'] .pill {
-    left: 6cqw;
-    bottom: 6cqw;
-    padding: 1.4cqw 2.6cqw;
-    border-radius: 99px;
-    background: #e8edff;
-    color: #2f4fd9;
-    font: 700 2.2cqw/1 ui-rounded, 'SF Pro Rounded', var(--sans);
-    z-index: 3;
-  }
-  .cv[data-p='mochi'] .mascot {
-    width: 44cqw;
-    left: 50cqw;
-    top: 14cqw;
-    z-index: 2;
-  }
-  .cv[data-p='mochi'] .o {
-    width: 14cqw;
-  }
-  .cv[data-p='mochi'] .jar {
-    left: 44cqw;
-    top: 4cqw;
-    transform: rotate(-10deg);
-  }
-  .cv[data-p='mochi'] .wallet {
-    left: 84cqw;
-    top: 8cqw;
-    transform: rotate(8deg);
-  }
-  .cv[data-p='mochi'] .coin {
-    left: 86cqw;
-    top: 44cqw;
-    width: 11cqw;
-    z-index: 3;
+  /* Mochi: the number and the arithmetic behind it. */
+  .cv[data-p='mochi'] { --cv-bg: #fbf2e3; --cv-ink: #2b2119; }
+  .cv[data-p='mochi'] .m { left: 7cqw; top: 8cqw; font: 600 2.4cqw/1 var(--sans); color: #6d5d4c; }
+  .cv[data-p='mochi'] .big { left: 6.6cqw; top: 13cqw; font: 700 11.5cqw/1 var(--sans); letter-spacing: -0.045em; color: #2455d6; font-variant-numeric: tabular-nums; }
+  .cv[data-p='mochi'] .sum { left: 7cqw; top: 31cqw; width: 52cqw; display: grid; grid-template-columns: 1fr auto; font: 500 2.4cqw/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .cv[data-p='mochi'] .sum :is(dt, dd) { margin: 0; padding-block: 1.55cqw; border-top: 1px solid #e6d8bf; }
+  .cv[data-p='mochi'] .sum dt { color: #6d5d4c; }
+  .cv[data-p='mochi'] .sum dd { text-align: right; }
+  .cv[data-p='mochi'] .mascot { right: 6cqw; bottom: 6cqw; width: 28cqw; }
+
+  /* Small canvas (phones, previews): captions grow so they stay readable when the picture shrinks. */
+  @container (max-width: 30rem) {
+    .cv[data-p='mochi'] .m { font-size: 3.4cqw; top: 7cqw; }
+    .cv[data-p='mochi'] .sum { width: 58cqw; top: 29cqw; font-size: 3.4cqw; }
+    .cv[data-p='mochi'] .sum :is(dt, dd) { padding-block: 1.4cqw; }
+    .cv[data-p='wobbl'] .say span { font-size: 2.6cqw; }
   }
 </style>

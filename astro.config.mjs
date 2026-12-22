@@ -33,7 +33,6 @@ export default defineConfig({
     '/projects': '/work',
     '/projects/[slug]': '/work/[slug]',
     '/experience': '/',
-    '/uses': '/colophon',
   },
   site: 'https://janpolhidalgo.dev',
 });

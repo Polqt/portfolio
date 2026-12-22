@@ -15,14 +15,12 @@ const path = Astro.url.pathname;
 const ogImage = image ?? new URL('/WebAvatar.png', Astro.site).toString();
 const links = [
   { href: '/work', label: 'Work' },
-  { href: '/lab', label: 'Lab' },
   { href: '/notes', label: 'Notes' },
-  { href: '/now', label: 'Now' },
 ];
 
 const notes = await getCollection('notes');
 const commands = [
-  ...[{ href: '/', label: 'Home' }, ...links, { href: '/colophon', label: 'Colophon' }].map((l) => ({ ...l, group: 'Go to' })),
+  ...[{ href: '/', label: 'Home' }, ...links].map((l) => ({ ...l, group: 'Go to' })),
   ...work.map((w) => ({ href: `/work/${w.slug}`, label: w.name, group: w.status })),
   ...notes.map((n) => ({ href: `/notes/${n.id}`, label: n.data.title, group: 'Note' })),
   { href: `mailto:${SITE.email}`, label: 'Email', group: 'Contact' },
@@ -38,8 +36,8 @@ const commands = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fdfcfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/WebAvatar.png" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} - Notes`} href="/rss.xml" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
@@ -57,13 +55,10 @@ const commands = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    {path !== '/' && <div class="wide ctx"><a href="/">{SITE.name}</a></div>}
+    {path !== '/' && <div class="col ctx"><a href="/">{SITE.name}</a></div>}
 
     <slot />
 
-    <p class="wide end">
-      <button class="jump" type="button" data-cmd-open aria-keyshortcuts="Control+K Meta+K">Jump to... <kbd>⌘K</kbd></button>
-    </p>
 
     <dialog class="ql" aria-label="Quick Look">
       <div class="ql-body"></div>

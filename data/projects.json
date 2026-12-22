@@ -1,7 +1,7 @@
 [
   {
-    "name": "Chrono",
-    "description": "Local-first time, workload and pay tracker for Windows, with a floating island for the active session. Ships as Tallyo.",
+    "name": "Tallyo",
+    "description": "Local-first time, workload and pay tracker for Windows, with a floating island for the active session.",
     "techStack": [
       "Tauri",
       "Svelte",

@@ -31,28 +31,21 @@ const ld = {
 
 <BaseLayout title={`${project.name} | ${SITE.name}`} description={project.description} image={og}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} is:inline />
-  <main id="main" tabindex="-1" class="wide">
-    <a class="crumb" href="/work">Work</a>
+  <main id="main" tabindex="-1" class="story" data-p={project.slug}>
+    <h1><span style={`view-transition-name:t-${project.slug}`}>{project.name}</span></h1>
+    <p class="tagline">{project.cover?.line ?? project.description}</p>
+    <p class="meta">
+      <span class="status" data-s={project.status}>{project.status}</span>
+      {live && <a href={live}>Live</a>}
+      {repo && <a href={repo}>Source</a>}
+      {!live && !repo && <span class="muted">No public link yet</span>}
+    </p>
     {project.cover && (
       <div class="hero" style={`view-transition-name:cover-${project.slug}`}>
         <Cover name={project.name} alt={project.cover.alt} eager />
       </div>
     )}
-    <div class="col" style="margin-inline:0">
-      <header class="head">
-        <h1>{project.name}</h1>
-        <p>{project.description}</p>
-        <div style="margin-top:1rem"><span class="status" data-s={project.status}>{project.status}</span></div>
-        <div class="links">
-          {live && <a href={live}>Live</a>}
-          {repo && <a href={repo}>Source</a>}
-          {!live && !repo && <span class="muted">No public link yet</span>}
-        </div>
-      </header>
-      <div class="prose">
-        {Content ? <Content components={{ Callout, Tabs, Tab }} /> : <p class="muted">A written case study has not been published yet.</p>}
-      </div>
-      <p class="next mono"><span class="muted">Next</span> <a href={`/work/${next.slug}`}>{next.name}</a></p>
-    </div>
+    <div class="prose">{Content ? <Content components={{ Callout, Tabs, Tab }} /> : <p>{project.description}</p>}</div>
+    <p class="next">Next, <a href={`/work/${next.slug}`}>{next.name}</a>. Or <a href="/work">every project</a>.</p>
   </main>
 </BaseLayout>

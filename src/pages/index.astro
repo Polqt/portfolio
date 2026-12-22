@@ -8,72 +8,67 @@ import { featured, work } from '@/data/work';
 const showcase = Object.keys(featured).map((n) => work.find((w) => w.name === n)!);
 const notes = (await getCollection('notes'))
   .sort((a, b) => Date.parse(b.data.date) - Date.parse(a.data.date))
-  .slice(0, 3);
+  .slice(0, 4);
+const month = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 ---
 
 <BaseLayout>
-  <main id="main" tabindex="-1" class="wide">
-    <section aria-label="Introduction">
-      <h1 class="id"><b>{SITE.name}</b> <span class="muted">{SITE.role}</span></h1>
-      <p class="lede">
-        {SITE.bio} Based in {SITE.location}. See the <a href="/work">work</a>, the <a href="/lab">lab</a>, what I'm{' '}<a href="/now">doing now</a>, or <a href="/notes">read</a> something.
-      </p>
-    </section>
+  <main id="main" tabindex="-1" class="home">
+    <h1>{SITE.name}</h1>
+    <p class="role">{SITE.role}, Sagay City, Philippines</p>
 
-    <section aria-label="Selected work">
-      <ol class="reel">
-        {showcase.map((p, i) => (
-          <li>
-            <a class="piece" href={`/work/${p.slug}`} data-name={p.name} data-line={p.cover!.line} aria-label={`${p.name}, ${p.status}. ${p.cover!.line}`}>
-              <div style={`view-transition-name:cover-${p.slug}`}>
-                <Cover name={p.name} alt={p.cover!.alt} eager={i === 0} />
-              </div>
-              <div class="cap">
-                <span class="n">{String(i + 1).padStart(2, '0')}</span>
-                <span><h3>{p.name}</h3><span class="status" data-s={p.status}>{p.status}</span></span>
-                <span class="yr">{p.cover!.year}</span>
-                <p>{p.cover!.line}</p>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p class="mono muted" style="margin-top:1.5rem"><a href="/work">All work and experiments</a> · Space previews a cover, right click for more.</p>
-    </section>
+    <p>
+      I write software, orchestrate agents, and occasionally spend six hours making something feel 200 milliseconds
+      better.
+    </p>
+    <p>
+      Currently building at the Philippine Statistics Authority and Noteworthy VA. Everything else here is a side quest
+      that got slightly out of hand.
+    </p>
+    <p>
+      <a href={`mailto:${SITE.email}`}>Email</a>, <a href={SITE.github} rel="me">GitHub</a>,{' '}
+      <a href={SITE.linkedin} rel="me">LinkedIn</a>, <a href={SITE.cvPath}>CV</a>.
+    </p>
 
-    <section class="sec" aria-labelledby="exp">
-      <h2 id="exp">Experience</h2>
-      <ol class="rows">
-        {experiences.map((e) => (
-          <li class="exp">
-            <time>{e.period}</time>
-            <div>
-              <h3>{e.title}, {e.company}</h3>
-              <p>{e.description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <h2 id="h-work">Selected work</h2>
+    <ul class="ledger" aria-labelledby="h-work">
+      {showcase.map((p) => (
+        <li>
+          <a class="piece" href={`/work/${p.slug}`} data-name={p.name} data-line={p.cover!.line}>
+            <span class="k"><span style={`view-transition-name:t-${p.slug}`}>{p.name}</span></span>
+            <span>
+              {p.cover!.short}
+              {p.status !== 'shipped' && <span class="muted">, still out of hand</span>}
+            </span>
+            <template><Cover name={p.name} alt={p.cover!.alt} /></template>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="more"><a href="/work">Every project</a></p>
 
-    <section class="sec" aria-labelledby="writing">
-      <h2 id="writing">Writing</h2>
-      <ul class="rows">
-        {notes.map((n) => (
-          <li><a class="row" href={`/notes/${n.id}`}><span class="t">{n.data.title}</span><span class="mono muted">{n.data.date}</span></a></li>
-        ))}
-      </ul>
-    </section>
+    <h2 id="h-exp">Experience</h2>
+    <ul class="ledger" aria-labelledby="h-exp">
+      {experiences.map((e) => (
+        <li>
+          <div>
+            <span class="k muted">{e.period.endsWith('Present') ? 'Now' : e.period.match(/\d{4}/)![0]}</span>
+            <span>{e.title}, {e.company}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
 
-    <section class="sec" aria-labelledby="contact">
-      <h2 id="contact">Contact</h2>
-      <p class="contact">
-        <a href={`mailto:${SITE.email}`}>Email</a>
-        <a href={SITE.github} rel="me">GitHub</a>
-        <a href={SITE.linkedin} rel="me">LinkedIn</a>
-        <a href={SITE.cvPath}>CV (PDF)</a>
-        <a href="/colophon">Colophon</a>
-      </p>
-    </section>
+    <h2 id="h-notes">Writing</h2>
+    <ul class="ledger" aria-labelledby="h-notes">
+      {notes.map((n) => (
+        <li>
+          <a href={`/notes/${n.id}`}>
+            <time class="k muted">{month(n.data.date)}</time>
+            <span>{n.data.title.replace(/ \(.*\)$/, '')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </main>
 </BaseLayout>
