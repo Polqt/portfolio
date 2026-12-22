@@ -1,5 +1,57 @@
 [
   {
+    "name": "Tallyo",
+    "description": "Local-first time, workload and pay tracker for Windows, with a floating island for the active session.",
+    "techStack": [
+      "Tauri",
+      "Svelte",
+      "Rust",
+      "SQLite"
+    ],
+    "githubUrl": "https://github.com/Polqt/tallyo",
+    "status": "completed"
+  },
+  {
+    "name": "Queezy",
+    "description": "Upload a study PDF and get quizzes and recall cards that point back to the exact page.",
+    "techStack": [
+      "Vite",
+      "Supabase",
+      "Cloudflare Workers AI"
+    ],
+    "liveUrl": "https://queezy.pages.dev",
+    "status": "completed"
+  },
+  {
+    "name": "Spillway",
+    "description": "Self-hosted LLM gateway in one Go binary. Routes and spills over across providers, with local usage and budgets.",
+    "techStack": [
+      "Go"
+    ],
+    "githubUrl": "https://github.com/Polqt/spillway",
+    "status": "completed"
+  },
+  {
+    "name": "Wobbl",
+    "description": "A private drawing and writing telephone game for 3 to 12 players. No accounts, one Durable Object per room.",
+    "techStack": [
+      "SvelteKit",
+      "Cloudflare Workers",
+      "SQLite"
+    ],
+    "status": "in-progress"
+  },
+  {
+    "name": "Mochi",
+    "description": "A Philippines-first personal finance app that tells you what you can safely spend today without compromising your financial future.",
+    "techStack": [
+      "Expo",
+      "React Native",
+      "Firebase"
+    ],
+    "status": "in-progress"
+  },
+  {
     "name": "AICA Bot",
     "description": "AI-Powered Job Matching Platform using RAG to intelligently match job seekers with opportunities through semantic search and AI analysis.",
     "techStack": [

@@ -1,0 +1,85 @@
+---
+project: "Spillway"
+---
+
+import Demo from '../../src/components/demos/Demo.astro';
+import lifecycle from '../../src/assets/diagrams/spillway/lifecycle.svg?raw';
+import lifecycleNarrow from '../../src/assets/diagrams/spillway/lifecycle-narrow.svg?raw';
+import routing from '../../src/assets/diagrams/spillway/routing.svg?raw';
+import routingNarrow from '../../src/assets/diagrams/spillway/routing-narrow.svg?raw';
+import fallback from '../../src/assets/diagrams/spillway/fallback.svg?raw';
+import fallbackNarrow from '../../src/assets/diagrams/spillway/fallback-narrow.svg?raw';
+import guards from '../../src/assets/diagrams/spillway/guards.svg?raw';
+import guardsNarrow from '../../src/assets/diagrams/spillway/guards-narrow.svg?raw';
+
+
+Your script is halfway through a job and the provider answers 429. Or the card behind it runs out and you get a 402. The request was fine. Another model could have taken it, if anything had been there to hand it over.
+
+## Point your client at one address
+
+Spillway speaks Chat Completions, Responses and Anthropic Messages, so existing clients only change their base URL. It runs on your machine as one Go binary, with your keys.
+
+```bash
+spillway init -yes -providers ollama -store
+spillway check
+spillway serve   # 127.0.0.1:8080, dashboard at /dashboard
+```
+
+<figure class="fig out dg">
+  <div class="rail" tabindex="0" role="group" aria-label="Diagram: request lifecycle">
+    <div class="wide" set:html={lifecycle} />
+    <div class="narrow" set:html={lifecycleNarrow} />
+  </div>
+  <figcaption>One request, from the local check to the accounting.</figcaption>
+</figure>
+
+## Who gets asked
+
+The plan is an ordered list, filtered by what each candidate can actually do for this request.
+
+<figure class="fig out dg">
+  <div class="rail" tabindex="0" role="group" aria-label="Diagram: capability-aware routing">
+    <div class="wide" set:html={routing} />
+    <div class="narrow" set:html={routingNarrow} />
+  </div>
+  <figcaption>Capability filtering happens before anything is sent.</figcaption>
+</figure>
+
+## When it spills over
+
+A request moves to the next candidate on `429`, `402`, server errors, timeouts and transport errors, and also on `401`, `403` and `404`.
+
+The line it will not cross is the first byte sent to the client. Before it, Spillway can try someone else. After it, the response belongs to that provider, because splicing two models into one answer is worse than an error.
+
+Each candidate is tried at most once. There is no random or weighted routing, so the order you write is the order you get.
+
+<Demo name="spillway" label="Spillway routing, simulated provider answers">
+  <div class="sw"></div>
+  <span slot="caption">Choose what each provider answers, then send. Simulated replies, Spillway's spill rules. </span>
+</Demo>
+
+<figure class="fig out dg">
+  <div class="rail" tabindex="0" role="group" aria-label="Diagram: fallback">
+    <div class="wide" set:html={fallback} />
+    <div class="narrow" set:html={fallbackNarrow} />
+  </div>
+  <figcaption>Fallback stops at the first byte.</figcaption>
+</figure>
+
+## Money and memory
+
+Usage and cost estimates are recorded locally, and budgets are reserved durably for each attempt before it is made. A circuit breaker rests a failing provider and lets it back in gradually. Nothing is sent anywhere as telemetry.
+
+<figure class="fig out dg">
+  <div class="rail" tabindex="0" role="group" aria-label="Diagram: cache, breaker, quota and budget">
+    <div class="wide" set:html={guards} />
+    <div class="narrow" set:html={guardsNarrow} />
+  </div>
+  <figcaption>The guards around a dispatch.</figcaption>
+</figure>
+
+It does not rotate accounts to get around a shared limit.
+
+## Getting it
+
+Version 1.0.0 ships for Linux, macOS and Windows with SHA-256 sums and a GitHub attestation, and as `ghcr.io/polqt/spillway:1.0.0`. The decisions behind it are written down as ADRs in the repository.

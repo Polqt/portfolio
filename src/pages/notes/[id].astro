@@ -1,70 +1,41 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getReadingTime } from '@/lib/reading-time';
-import Mermaid from '@/components/Mermaid.astro';
-import Giscus from '@/components/Giscus.astro';
-import PageHeader from '@/components/PageHeader.astro';
-import TableOfContents from '@/components/TableOfContents.astro';
-import ScrollProgress from '@/components/ScrollProgress.astro';
 import Callout from '@/components/mdx/Callout.astro';
 import Tabs from '@/components/mdx/Tabs.astro';
 import Tab from '@/components/mdx/Tab.astro';
-import Accordion from '@/components/mdx/Accordion.astro';
+import { SITE } from '@/data/site';
+import { getReadingTime } from '@/lib/reading-time';
 
 export async function getStaticPaths() {
-  const notes = await getCollection('notes');
-  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+  return (await getCollection('notes')).map((note) => ({ params: { id: note.id }, props: { note } }));
 }
 
 type Props = { note: CollectionEntry<'notes'> };
 const { note } = Astro.props;
 const { Content } = await render(note);
-
-const ogImageUrl = new URL(`/notes/${note.id}/og.png`, Astro.site);
-const canonicalUrl = new URL(`/notes/${note.id}`, Astro.site);
-
-const jsonLd = {
+const og = new URL(`/notes/${note.id}/og.png`, Astro.site).toString();
+const ld = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: note.data.title,
   description: note.data.description,
   datePublished: new Date(note.data.date).toISOString(),
   ...(note.data.updated ? { dateModified: new Date(note.data.updated).toISOString() } : {}),
-  author: { '@type': 'Person', name: 'Janpol Hidalgo' },
-  image: ogImageUrl.toString(),
-  mainEntityOfPage: canonicalUrl.toString(),
+  author: { '@type': 'Person', name: SITE.name },
+  image: og,
 };
-const meta = `${note.data.date} / ${getReadingTime(note.body)}${note.data.updated ? ` / Updated ${note.data.updated}` : ''}`;
 ---
 
-<BaseLayout
-  title={`${note.data.title} | Janpol Hidalgo`}
-  description={note.data.description}
-  image={ogImageUrl.toString()}
->
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
-  <ScrollProgress />
-
-  <main id="main" tabindex="-1" class="shell page note-page outline-none">
-    <article>
-      <PageHeader
-        eyebrow={meta}
-        title={note.data.title}
-        lead={note.data.description}
-        back={{ href: '/notes', label: 'All notes' }}
-        transitionName={`note-${note.id}`}
-      />
-
-      <TableOfContents body={note.body ?? ''} />
-
-      <div class="prose border-b border-line py-20" data-reveal>
-        <Content components={{ Mermaid, Callout, Tabs, Tab, Accordion }} />
-      </div>
-      {note.data.githubUrl && (
-        <footer class="border-b border-line py-10"><a class="text-accent" href={note.data.githubUrl} rel="noreferrer">View source on GitHub</a></footer>
-      )}
-      <Giscus />
-    </article>
+<BaseLayout title={`${note.data.title} | ${SITE.name}`} description={note.data.description} image={og}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} is:inline />
+  <main id="main" tabindex="-1" class="col">
+    <a class="crumb" href="/notes">Notes</a>
+    <header class="head">
+      <h1>{note.data.title}</h1>
+      <p class="mono">{note.data.date} · {getReadingTime(note.body)}{note.data.updated ? ` · Updated ${note.data.updated}` : ''}</p>
+    </header>
+    <div class="prose"><Content components={{ Callout, Tabs, Tab }} /></div>
+    {note.data.githubUrl && <p style="margin-top:2.5rem"><a href={note.data.githubUrl}>Source on GitHub</a></p>}
   </main>
 </BaseLayout>

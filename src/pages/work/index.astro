@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { work } from '@/data/work';
+---
+
+<BaseLayout title="Work | Janpol Hidalgo" description="Shipped work, work in progress and experiments, with engineering case studies.">
+  <main id="main" tabindex="-1" class="col">
+    <h1>Work</h1>
+    <p class="muted" style="margin-top:.75rem">Everything I have built that is worth a page, newest first. Marks show whether it shipped, is in progress, or is an experiment.</p>
+    <ul class="rows" style="margin-top:2rem">
+      {work.map((p) => (
+        <li>
+          <a class="row" href={`/work/${p.slug}`}>
+            <span class="t">{p.name}</span>
+            <span class="status" data-s={p.status}>{p.status}</span>
+            <span class="sub">{p.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

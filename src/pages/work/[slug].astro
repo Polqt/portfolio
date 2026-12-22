@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content';
+import Cover from '@/components/Cover.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Callout from '@/components/mdx/Callout.astro';
+import Tabs from '@/components/mdx/Tabs.astro';
+import Tab from '@/components/mdx/Tab.astro';
+import { SITE } from '@/data/site';
+import { work } from '@/data/work';
+
+export const getStaticPaths = () => work.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+
+const { project } = Astro.props;
+const i = work.findIndex((w) => w.slug === project.slug);
+const next = work[(i + 1) % work.length]!;
+const entry = (await getCollection('projectWriteups')).find((e) => e.data.project === project.name);
+const Content = entry ? (await render(entry)).Content : null;
+const live = 'liveUrl' in project ? project.liveUrl : null;
+const repo = 'githubUrl' in project ? project.githubUrl : null;
+const og = new URL(`/work/${project.slug}/og.png`, Astro.site).toString();
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: project.name,
+  description: project.description,
+  applicationCategory: 'DeveloperApplication',
+  author: { '@type': 'Person', name: SITE.name },
+  image: og,
+};
+---
+
+<BaseLayout title={`${project.name} | ${SITE.name}`} description={project.description} image={og}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} is:inline />
+  <main id="main" tabindex="-1" class="story" data-p={project.slug}>
+    <h1><span style={`view-transition-name:t-${project.slug}`}>{project.name}</span></h1>
+    <p class="tagline">{project.cover?.line ?? project.description}</p>
+    <p class="meta">
+      <span class="status" data-s={project.status}>{project.status}</span>
+      {live && <a href={live}>Live</a>}
+      {repo && <a href={repo}>Source</a>}
+      {!live && !repo && <span class="muted">No public link yet</span>}
+    </p>
+    {project.cover && (
+      <div class="hero" style={`view-transition-name:cover-${project.slug}`}>
+        <Cover name={project.name} alt={project.cover.alt} eager />
+      </div>
+    )}
+    <div class="prose">{Content ? <Content components={{ Callout, Tabs, Tab }} /> : <p>{project.description}</p>}</div>
+    <p class="next">Next, <a href={`/work/${next.slug}`}>{next.name}</a>. Or <a href="/work">every project</a>.</p>
+  </main>
+</BaseLayout>

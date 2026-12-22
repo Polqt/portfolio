@@ -1,0 +1,60 @@
+---
+project: "Wobbl"
+---
+
+import { Image } from 'astro:assets';
+import Demo from '../../src/components/demos/Demo.astro';
+import cat from '../../src/assets/work/wobbl/cat.png';
+import swim from '../../src/assets/work/wobbl/swim.png';
+import drawTurn from '../../src/assets/work/wobbl/turn-draw.png';
+import guessTurn from '../../src/assets/work/wobbl/turn-guess.png';
+import revealTurn from '../../src/assets/work/wobbl/turn-reveal.png';
+import curtain from '../../src/assets/work/wobbl/curtain.png';
+import curtainDetail from '../../src/assets/work/wobbl/curtain-detail.png';
+
+<Demo name="wobbl" label="A replay of one Wobbl chain">
+  <div class="wb">Ada writes "A duck who became a wizard". Bo draws it. Cy describes the drawing as "A goose casting a very serious spell".</div>
+  <span slot="caption">One chain from a local three-player game, redrawn from its strokes. Step through it, or drag the bar to scrub the drawing.</span>
+</Demo>
+
+A private telephone game for 3 to 12 players. You write, the next person draws it, the next one describes the drawing, and at the end everyone watches the sentence fall apart.
+
+## The reveal is the point
+
+<figure class="fig out phones">
+  <div class="rail" tabindex="0" role="group" aria-label="Screens: a draw turn, a describe turn and the reveal">
+    <Image src={drawTurn} alt="A draw turn: the sentence to draw, a canvas, colours and a countdown." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+    <Image src={guessTurn} alt="A describe turn: a drawing of a smiling moon on water, and the sentence typed under it." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+    <Image src={revealTurn} alt="The reveal on a phone, stepping through one chain." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+  </div>
+  <figcaption>Draw, describe, reveal. A three-player game run locally.</figcaption>
+</figure>
+
+<figure class="fig out">
+  <Image src={curtain} alt="The reveal screen on a wide display, showing one chain from the game." widths={[640, 1040, 1680]} sizes="(min-width: 56rem) 52rem, 100vw" class="wide" />
+  <Image src={curtainDetail} alt="The reveal screen, showing the crowd favorite and the first line of chain one." widths={[480, 960]} sizes="100vw" class="narrow" />
+  <figcaption>Curtain call: the crowd favorite, then chain by chain, starting with the first line.</figcaption>
+</figure>
+
+<figure class="fig out pair">
+  <div>
+    <Image src={cat} alt="A drawing of a cat beside a steaming cup under a crescent moon." widths={[480, 900]} sizes="(min-width: 40rem) 26rem, 100vw" />
+    <p>"A cat ordering coffee at midnight" came back as "A sleepy cat waiting on the late shift".</p>
+  </div>
+  <div>
+    <Image src={swim} alt="A drawing of a smiling round face in a swim ring on blue waves." widths={[480, 900]} sizes="(min-width: 40rem) 26rem, 100vw" />
+    <p>"The moon learning to swim" came back as "The sun trying out a swim ring".</p>
+  </div>
+</figure>
+
+With N players there are N turns, so every chain passes through everyone once. Classic gives 30 seconds to write and 60 to draw. Speedrun is 15 and 15, Relaxed is 60 and 120.
+
+## No accounts, one room
+
+Join with a code. Each room is one Cloudflare Durable Object with its own SQLite, and it is the only authority: the roster is fixed when the game starts, turns advance in a transaction, and a player who drops can take their seat back. Rooms live for two hours. No tracking, no history.
+
+Drawings are capped at 48 KiB and 128 strokes. The engine is tested against 600 seeded matches.
+
+## Where it stands
+
+In progress and not deployed. It has not been tested on a physical iPhone or Android phone or audited with axe, and strokes are still plain polylines. The code is MIT.

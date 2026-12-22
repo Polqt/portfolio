@@ -1,0 +1,68 @@
+---
+project: "Mochi"
+---
+import Demo from '../../src/components/demos/Demo.astro';
+
+
+The balance says you have money. It does not say that rent is on Friday, or that part of it was meant to be savings. The question Mochi is built around is narrower: what can I safely spend today without compromising my financial future?
+
+The answer is a Safe-to-Spend figure with a daily allowance: what is spendable, minus what is already spoken for before the next payday.
+
+## Five days before payday
+
+It is Wednesday, November 25, and payday is Monday. The wallets say ₱12,520.50.
+
+<figure class="fig">
+
+| Bill due before payday | Amount |
+| --- | ---: |
+| Atome | 1,166.00 |
+| Meralco | 1,850.00 |
+| Globe | 999.00 |
+| **Held back** | **4,015.00** |
+
+<figcaption>The bills behind the second line of the figure above. The numbers are output of the app's engine on sample data; savings are not counted as spendable.</figcaption>
+</figure>
+
+The same engine can answer before the money leaves.
+
+<Demo name="mochi" label="Check a price against Mochi's Safe-to-Spend">
+<div class="mc">
+
+| If you buy at | Safe to spend after | What it means |
+| ---: | ---: | --- |
+| ₱900 | 4,585.50 | Fits today |
+| ₱2,500 | 2,985.50 | Over today, fits before payday |
+| ₱6,000 | -514.50 | Short |
+
+</div>
+<Fragment slot="caption">The app's purchase preview, recomputed here with the same arithmetic on the same sample day.</Fragment>
+</Demo>
+
+## The books come first
+
+A friendly number is only worth something if the records under it are honest, so most of the decisions so far are about the ledger.
+
+<figure class="fig">
+
+| Entry | Amount | Balance |
+| --- | ---: | ---: |
+| Opening balance | 5,000.00 | 5,000.00 |
+| Groceries | -820.00 | 4,180.00 |
+| Correction to groceries | 20.00 | 4,200.00 |
+
+<figcaption>An illustration of the ledger rule, not an app screen. Amounts are made up.</figcaption>
+</figure>
+
+- The ledger is append-only and balances are derived from it. A mistake is corrected with a new entry.
+- Writes made offline are checked for delivery.
+- An account holds one currency. A wallet can hold several, shown with reference rates.
+- Matching the real balance creates a reconciliation checkpoint.
+
+## A softer look on purpose
+
+Money apps tend to read like audits. Mochi's direction is a cream canvas, flat cards, one blue accent, rounded type and a small mascot. The line is "Make money feel lighter".
+
+## Where it stands
+
+In progress and not released. There are no app screenshots here yet: the figures are engine output on sample data. It is being built with Expo, React Native and Firebase, with data in the Singapore region.

@@ -1,0 +1,43 @@
+---
+import '@/styles/demos.css';
+// A live article demo. The logic chunk is fetched only when the figure approaches the viewport.
+interface Props {
+  name: 'tallyo' | 'spillway' | 'queezy' | 'wobbl' | 'mochi';
+  label: string;
+}
+const { name, label } = Astro.props;
+---
+
+<figure class="fig out demo">
+  <div class={`dstage d-${name}`} data-demo={name} role="group" aria-label={label}>
+    <slot />
+    <p class="sr" role="status"></p>
+  </div>
+  <figcaption>
+    <slot name="caption" />{' '}
+    <button type="button" class="link" data-toggle hidden>Pause demo</button>
+  </figcaption>
+</figure>
+
+<script>
+  const load = {
+    tallyo: () => import('@/scripts/demos/tallyo'),
+    spillway: () => import('@/scripts/demos/spillway'),
+    queezy: () => import('@/scripts/demos/queezy'),
+    wobbl: () => import('@/scripts/demos/wobbl'),
+    mochi: () => import('@/scripts/demos/mochi'),
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        void load[el.dataset.demo as keyof typeof load]().then((m) => m.default(el));
+      }
+    },
+    // Far enough ahead that the fallback is swapped out before it can be seen to move.
+    { rootMargin: '1000px 0px' },
+  );
+  document.querySelectorAll('[data-demo]').forEach((el) => io.observe(el));
+</script>

@@ -1,0 +1,49 @@
+---
+project: "Queezy"
+---
+
+import { Image } from 'astro:assets';
+import home from '../../src/assets/work/queezy/home.png';
+import detail from '../../src/assets/work/queezy/detail.png';
+import plan from '../../src/assets/work/queezy/plan.png';
+import Demo from '../../src/components/demos/Demo.astro';
+
+A college student in the Philippines has a reviewer as a PDF, a phone, an exam soon and a connection that comes and goes. Rereading feels like studying. Being asked a question is studying.
+
+## From a PDF to a question
+
+Upload the file and Queezy writes multiple choice, true or false and fill in the blank questions, plus recall cards. Every one points back to the page it came from.
+
+<figure class="fig out phones">
+  <div class="rail" tabindex="0" role="group" aria-label="Screens: home, reviewer and exam plan">
+    <Image src={home} alt="Queezy home: the next reviewer to study, with a Start Quiz button." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+    <Image src={detail} alt="A reviewer: quiz, recall and group study, 60 percent mastery and the weakest topic." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+    <Image src={plan} alt="Exam Week Plan: course, reviewers, exam date and minutes per day." widths={[320, 640]} sizes="(min-width: 40rem) 16rem, 70vw" />
+  </div>
+  <figcaption>Pick up where you left off, see the weak topic, plan toward the exam date. Sample data.</figcaption>
+</figure>
+
+## Wrong answers send you back to the page
+
+Feedback gives a verdict and the page to reread. It does not reveal the answer. That is a teaching choice and not a security measure: the point is that you go and find it.
+
+<Demo name="queezy" label="A miniature Queezy study round">
+  <div class="qz"></div>
+  <span slot="caption">One round with sample data: a graded question, then two recall cards. Flip, then rate or swipe.</span>
+</Demo>
+
+Mastery is tracked per topic. There are no points and no streaks to protect.
+
+## Studying with other people
+
+Group recall uses a join code. Challenges are scored on the server from a snapshot, so everyone answers the same thing.
+
+## Built for bad signal
+
+Queezy installs as a web app and keeps working offline. Progress is written locally first and synced from a queue. Uploading and generating still need a connection.
+
+The PDF goes to the model directly, and `pdf.js` is only used to count pages. Generation runs on Gemini Flash and Cloudflare Workers AI, with Supabase behind a Vite app.
+
+## What it does not do yet
+
+Scanned and image-heavy PDFs get no questions about their pictures. It is live; the source is private.
