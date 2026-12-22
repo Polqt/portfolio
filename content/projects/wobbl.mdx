@@ -1,0 +1,27 @@
+---
+project: "Wobbl"
+---
+
+<Callout type="warn">
+Wobbl is in progress and not deployed. Deployment waits on my explicit approval.
+</Callout>
+
+A private drawing and writing telephone game for 3 to 12 players. No accounts. A SvelteKit static client talks to a Cloudflare Worker, with one SQLite Durable Object per room.
+
+## Decisions worth reading
+
+<Callout type="note">
+**The room is the authority.** Fixed roster, transactional turns and seat recovery are each recorded as ADRs.
+</Callout>
+
+<Callout type="note">
+**Drawings are small on purpose.** A drawing is capped at 48 KiB and 128 strokes. Rooms are ephemeral, with a 2 hour hard lifetime.
+</Callout>
+
+## Verification
+
+A randomized engine test plays 600 seeded matches.
+
+## Known limits
+
+Not yet tested on physical iOS or Android devices, no automated axe audit, and strokes are plain polylines.

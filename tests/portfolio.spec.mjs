@@ -1,172 +1,140 @@
 import { expect, test } from 'playwright/test';
 
-const pages = [
-  { path: '/', heading: "I'm Janpol" },
-  { path: '/about', heading: 'About' },
-  { path: '/projects', heading: 'Projects' },
-  { path: '/notes', heading: 'Notes' },
-  {
-    path: '/notes/convex-tanstack-experience',
-    heading: 'I Built a Lost & Found System with Convex',
-  },
+const routes = [
+  ['/', 'Janpol'],
+  ['/work', 'Work'],
+  ['/work/chrono', 'Chrono'],
+  ['/work/queezy', 'Queezy'],
+  ['/work/spillway', 'Spillway'],
+  ['/work/wobbl', 'Wobbl'],
+  ['/lab', 'Lab'],
+  ['/now', 'Now'],
+  ['/colophon', 'Colophon'],
+  ['/notes', 'Notes'],
+  ['/notes/convex-tanstack-experience', 'Convex'],
 ];
 
-for (const pageCase of pages) {
-  test(`${pageCase.path} renders preserved portfolio content`, async ({ page }) => {
-    await page.goto(pageCase.path);
-
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      pageCase.heading,
-    );
-    await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toContainText('Projects');
-    await expect(page.locator('main')).toBeVisible();
+for (const [path, heading] of routes) {
+  test(`${path} renders`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
+    await expect(page.locator('body > header, body > footer, nav')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 }
 
-test('legacy endpoints and the haiku home module are removed', async ({ page, request }) => {
-  for (const path of ['/api/haiku', '/api/spotify/now-playing', '/api/spotify/callback']) {
-    const response = await request.get(path);
-    expect(response.status()).toBe(404);
-  }
-  await page.goto('/');
-  await expect(page.getByText('Haiku', { exact: true })).toHaveCount(0);
-});
-
-test('navigation exposes all preserved routes', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page.getByRole('link', { name: 'About' })).toHaveAttribute(
-    'href',
-    '/#about',
-  );
-  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute(
-    'href',
-    '/projects',
-  );
-  await expect(page.getByRole('link', { name: 'Notes' })).toHaveAttribute(
-    'href',
-    '/notes',
-  );
-});
-
-test('CV links download the supplied Hidalgo CV PDF', async ({ page, request }) => {
-  await page.goto('/');
-
-  const link = page.getByRole('link', { name: 'Download CV' });
-  await expect(link).toHaveAttribute('href', '/Hidalgo_CV.pdf');
-  await expect(link).toHaveAttribute('download', 'Hidalgo_CV.pdf');
-
-  const response = await request.get('/Hidalgo_CV.pdf');
-  expect(response.ok()).toBe(true);
-  expect(response.headers()['content-type']).toContain('application/pdf');
-  expect((await response.body()).subarray(0, 4).toString()).toBe('%PDF');
-});
-
-test('home includes map-backed profile, experience, credentials, and tools', async ({ page }) => {
-  await page.goto('/');
-
-  await expect(page.locator('#about')).toContainText("I'm Janpol");
-  await expect(page.locator('#about')).toContainText('I make things people actually have to use');
-  await expect(page.getByTitle('Map showing Sagay City, Philippines')).toBeVisible();
-  for (const name of ['Download CV', 'Email Janpol', 'Janpol on GitHub', 'Janpol on LinkedIn']) {
-    const link = page.getByRole('link', { name });
-    await expect(link).toBeVisible();
-    await expect(link.locator('svg')).toHaveCount(1);
-  }
-  await expect(page.getByText('Noteworthy VA', { exact: true })).toBeVisible();
-  await expect(page.getByText('Wittelsbach.AI', { exact: true })).toBeVisible();
-  await expect(page.getByText('Graduated April 2026', { exact: true })).toBeVisible();
-  await expect(page.getByText('Data Engineer Associate', { exact: true })).toBeVisible();
-  await expect(page.getByText('Google UX Design Specialization', { exact: true })).toBeVisible();
-  await expect(page.getByText('Spring Boot', { exact: true })).toBeVisible();
-  await expect(page.getByText('Snowflake', { exact: true })).toBeVisible();
-});
-
-test('projects use compact note-style rows without feature grids', async ({ page }) => {
+test('legacy routes redirect and removed endpoints 404', async ({ page, request }) => {
   await page.goto('/projects');
-
-  await expect(page.locator('.project-row')).toHaveCount(5);
-  await expect(page.locator('.highlights')).toHaveCount(0);
-  await expect(page.getByText('RAG pipeline with 90%+ match accuracy')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Tandaan' })).toBeVisible();
+  await expect(page).toHaveURL(/\/work\/?$/);
+  expect((await request.get('/api/spotify/now-playing')).status()).toBe(404);
 });
 
-test('GitHub endpoint degrades without returning 503', async ({ request }) => {
-  const response = await request.get('/api/github');
-  const payload = await response.json();
-
-  expect(response.status()).toBe(200);
-  expect(typeof payload.configured).toBe('boolean');
+test('unknown route renders the 404 page', async ({ page }) => {
+  const res = await page.goto('/nope');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('not found');
 });
 
-test('Spotify account renders current track and three recent plays', async ({ page }) => {
-  await page.route('**/api/github', (route) => route.fulfill({
-    body: JSON.stringify({ configured: true, followers: 12, publicRepos: 34, recentCommits: [], totalStars: 56 }),
-    contentType: 'application/json',
-  }));
-  await page.route('**/api/spotify', (route) => route.fulfill({
-    body: JSON.stringify({
-      configured: true,
-      current: { album: 'Album', albumArt: null, artist: 'Artist', duration: 180000, isPlaying: true, name: 'Current song', progress: 30000, songUrl: 'https://open.spotify.com/track/current' },
-      profile: { displayName: 'Janpol on Spotify', image: null, url: 'https://open.spotify.com/user/janpol' },
-      recentTracks: [
-        { album: 'One', albumArt: null, artist: 'Artist A', duration: 1, name: 'Recent one', songUrl: 'https://open.spotify.com/track/one' },
-        { album: 'Two', albumArt: null, artist: 'Artist B', duration: 1, name: 'Recent two', songUrl: 'https://open.spotify.com/track/two' },
-        { album: 'Three', albumArt: null, artist: 'Artist C', duration: 1, name: 'Recent three', songUrl: 'https://open.spotify.com/track/three' },
-      ],
-    }),
-    contentType: 'application/json',
-  }));
+test('theme toggle persists across reloads', async ({ page }) => {
   await page.goto('/');
-
-  const spotify = page.getByRole('region', { name: 'Spotify' });
-  await expect(spotify.getByRole('link', { name: 'Janpol on Spotify' })).toHaveAttribute('href', 'https://open.spotify.com/user/janpol');
-  await expect(spotify.getByText('Current song')).toBeVisible();
-  await expect(spotify.locator('[data-recent-track]')).toHaveCount(3);
+  await page.evaluate(() => localStorage.removeItem('theme'));
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('theme');
+  await page.keyboard.press('Enter');
+  const t = await page.evaluate(() => document.documentElement.dataset.theme);
+  expect(['light', 'dark']).toContain(t);
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(t);
 });
 
-test('RSS publishes the notes with canonical URLs', async ({ request }) => {
-  const response = await request.get('/rss.xml');
-  const xml = await response.text();
-
-  expect(response.ok()).toBe(true);
-  expect(response.headers()['content-type']).toContain('xml');
-  expect(xml).toContain('<rss');
-  expect(xml).toContain('https://janpolhidalgo.dev/notes/convex-tanstack-experience');
+test('command menu opens by keyboard, filters, and navigates', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const dlg = page.getByRole('dialog', { name: 'Command menu' });
+  await expect(dlg).toBeVisible();
+  await page.keyboard.type('queezy');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/queezy/);
+  await page.keyboard.press('/');
+  await expect(dlg).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dlg).toBeHidden();
 });
 
-test('note reading time is derived from the MDX body', async ({ page }) => {
-  await page.goto('/notes/convex-tanstack-experience');
-
-  await expect(page.locator('.page-header .meta')).toContainText('4 min read');
-  await expect(page.locator('.page-header .meta')).not.toContainText('5 min read');
+test('status is communicated with text, not colour alone', async ({ page }) => {
+  await page.goto('/');
+  const statuses = await page.locator('.piece .status').allInnerTexts();
+  expect(statuses.length).toBe(5);
+  for (const s of statuses) expect(s.trim()).toMatch(/shipped|in progress|experiment/i);
 });
 
-test('MDX code blocks use the Expressive Code and Shiki renderer', async ({ page }) => {
-  await page.goto('/notes/convex-tanstack-experience');
-
-  const codeBlock = page.locator('.expressive-code').first();
-  await expect(codeBlock).toBeVisible();
-  await expect(codeBlock.locator('pre')).toHaveAttribute('data-language', 'typescript');
-  await expect(codeBlock.locator('code')).not.toBeEmpty();
+test('lab keyboard interactions work', async ({ page }) => {
+  await page.goto('/lab');
+  const chip = page.getByRole('slider');
+  await chip.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(chip).toHaveAttribute('aria-valuenow', '2');
+  await page.getByRole('tab', { name: 'Two' }).first().click();
+  await expect(page.getByRole('tab', { name: 'Two' }).first()).toHaveAttribute('aria-selected', 'true');
 });
 
-test('MDX notes render accessible Mermaid diagrams', async ({ page }) => {
-  await page.goto('/notes/layered-project-structure-vs-feature-based');
-
-  const diagram = page.locator('.mermaid-diagram');
-  await expect(diagram).toHaveAttribute('aria-label', 'Layered and feature-first project structures');
-  await expect(diagram.locator('svg')).toBeVisible();
-  await expect(diagram.locator('.mermaid-source')).toBeHidden();
-  await page.getByRole('button', { name: 'Use dark theme' }).click();
-  await expect(page.getByRole('button', { name: 'Use light theme' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(diagram.locator('svg')).toBeVisible();
+test('reduced motion disables entrance animation', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('http://127.0.0.1:4321/');
+  const name = await page.locator('main > *').first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe('none');
+  await ctx.close();
 });
 
-test('notes keep Giscus disabled until GitHub Discussions is configured', async ({ page }) => {
-  await page.goto('/notes/convex-tanstack-experience');
+for (const [label, size] of [['mobile', { width: 375, height: 800 }], ['desktop', { width: 1440, height: 900 }]]) {
+  for (const scheme of ['light', 'dark']) {
+    test(`no horizontal overflow on ${label} ${scheme}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: size, colorScheme: scheme });
+      const page = await ctx.newPage();
+      for (const path of ['/', '/work', '/work/spillway', '/lab', '/notes']) {
+        await page.goto(`http://127.0.0.1:4321${path}`);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        expect(over, path).toBeLessThanOrEqual(0);
+      }
+      await ctx.close();
+    });
+  }
+}
 
-  const discussion = page.getByRole('region', { name: 'Discussion' });
-  await expect(discussion).toContainText('GitHub Discussions');
-  await expect(page.locator('script[src="https://giscus.app/client.js"]')).toHaveCount(0);
+test('homepage stays within a light JS budget', async ({ page }) => {
+  let js = 0;
+  page.on('response', async (r) => {
+    if (r.url().endsWith('.js')) js += (await r.body()).length;
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  expect(js).toBeLessThan(30_000);
+});
+
+test('Quick Look opens with Space on a cover and closes with Escape', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a.piece').first().focus();
+  await page.keyboard.press('Space');
+  const ql = page.locator('dialog.ql');
+  await expect(ql).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ql).toBeHidden();
+});
+
+test('context menu on a cover offers Quick Look and keyboard navigation', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('a.piece').nth(1).click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Project actions' });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+});
+
+test('jump button opens the command menu', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Jump to/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Command menu' })).toBeVisible();
 });

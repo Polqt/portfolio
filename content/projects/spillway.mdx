@@ -1,0 +1,21 @@
+---
+project: "Spillway"
+---
+
+A self-hosted LLM gateway written in Go. It speaks OpenAI Chat Completions, OpenAI Responses and Anthropic Messages, routes across providers, records usage locally, estimates cost and enforces local budgets. One binary, no telemetry. v1.0.0 is released.
+
+## Decisions worth reading
+
+<Callout type="note">
+**What counts as a spill.** Requests spill to the next provider on 429, 402, 5xx, transport errors, timeouts, 401/403 and 404. The commit point is the first byte written to the client: after that, the request cannot move. Each candidate is tried at most once per request, and ordering has no randomness or weighting.
+</Callout>
+
+<Callout type="note">
+**Budgets are reserved per attempt.** Reservations are durable, so a crash cannot leak or double-spend budget.
+</Callout>
+
+<Callout type="note">
+**Circuit-breaker recovery is bounded.** A failing provider is retried on a bounded schedule instead of flapping.
+</Callout>
+
+About 38 ADRs record how these rules changed over time.

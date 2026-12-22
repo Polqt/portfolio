@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Colophon | Janpol Hidalgo" description="How this site is made.">
+  <main id="main" tabindex="-1" class="col">
+    <h1>Colophon</h1>
+    <div class="prose">
+      <p>Static pages built with Astro and MDX, deployed on Vercel. No client framework, no analytics, no tracking.</p>
+      <h2>Type and colour</h2>
+      <p>Geist and Geist Mono, self-hosted. One warm ink on one warm paper, with three greys. Light and dark come from the system and can be overridden with the theme button. Status is always shape plus text, never colour alone.</p>
+      <h2>Motion</h2>
+      <p>Transform and opacity only, under 300ms, on a strong ease-out curve. Keyboard actions such as the command menu open instantly. Everything respects <code>prefers-reduced-motion</code>.</p>
+      <h2>JavaScript</h2>
+      <p>One small inline script for the command menu and theme, about 3 KB. The <a href="/lab">Lab</a> adds a second one on that page only. Page transitions are CSS view transitions.</p>
+      <h2>Command menu</h2>
+      <p>Press <kbd>⌘K</kbd>, <kbd>Ctrl K</kbd> or <kbd>/</kbd>. It is a native <code>dialog</code>, so focus trapping and Escape come from the browser.</p>
+      <h2>Inspiration</h2>
+      <p>The restraint of <a href="https://nelson.co">nelson.co</a> and <a href="https://paco.me">paco.me</a>. Nothing here is copied from either.</p>
+    </div>
+  </main>
+</BaseLayout>

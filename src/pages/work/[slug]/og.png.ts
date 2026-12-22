@@ -1,20 +1,19 @@
 import { ImageResponse } from '@vercel/og';
 import type { APIRoute } from 'astro';
-import { projects } from '@/data/site';
-import { slugifyProjectName } from '@/lib/slug';
+import { work } from '@/data/work';
 
 export const prerender = true;
 
-export async function getStaticPaths() {
-  return projects.map((project) => ({
-    params: { slug: slugifyProjectName(project.name) },
+export function getStaticPaths() {
+  return work.map((project) => ({
+    params: { slug: project.slug },
     props: { project },
   }));
 }
 
-const bg = '#10100f';
-const fg = '#f0f0ea';
-const accent = '#75a7f7';
+const bg = '#141210';
+const fg = '#ece7df';
+const accent = '#a39d92';
 
 // Satori (the engine behind @vercel/og) consumes plain {type, props} nodes;
 // it doesn't need a real React runtime, so build the tree with object
@@ -43,9 +42,9 @@ export const GET: APIRoute = async ({ props }) => {
       fontFamily: 'sans-serif',
     },
     [
-      el('div', { display: 'flex', fontSize: 28, color: accent, letterSpacing: '0.04em', textTransform: 'uppercase' }, 'Janpol Hidalgo / Projects'),
+      el('div', { display: 'flex', fontSize: 28, color: accent, letterSpacing: '0.04em', textTransform: 'uppercase' }, 'Janpol Hidalgo / Work'),
       el('div', { display: 'flex', fontSize: 64, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em' }, project.name),
-      el('div', { display: 'flex', gap: '16px', fontSize: 26, color: '#a8a89f' }, project.techStack.slice(0, 4).join(' · ')),
+      el('div', { display: 'flex', gap: '16px', fontSize: 26, color: '#a8a89f' }, project.status),
     ],
   );
 

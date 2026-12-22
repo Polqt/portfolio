@@ -1,128 +1,79 @@
 ---
-import { ArrowRight } from '@lucide/astro';
-import LiveShelf from '@/components/LiveShelf.astro';
-import ProfileLinks from '@/components/ProfileLinks.astro';
-import ProjectList from '@/components/ProjectList.astro';
-import SagayMap from '@/components/SagayMap.astro';
-import SectionHeading from '@/components/SectionHeading.astro';
-import { experiences } from '@/data/site';
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import portrait from '@/assets/Hidalgo.png';
+import Cover from '@/components/Cover.astro';
+import { SITE, experiences } from '@/data/site';
+import { featured, work } from '@/data/work';
 
-const featuredExperiences = experiences.slice(0, 3);
-
-// "working with now" is derived from the current role's real tech stack
-// (experiences.json) plus this site's own stack, not a hand-picked list
-const workingWithNow = ['TypeScript', 'Astro', ...(experiences[0]?.techStack ?? [])];
-const heroWords = ["I'm", 'Jepoy'];
-const section = 'border-b border-line py-16 last:border-b-0 sm:py-20';
+const showcase = Object.keys(featured).map((n) => work.find((w) => w.name === n)!);
+const notes = (await getCollection('notes'))
+  .sort((a, b) => Date.parse(b.data.date) - Date.parse(a.data.date))
+  .slice(0, 3);
 ---
 
 <BaseLayout>
-  <SagayMap />
-
-  <main id="main" tabindex="-1" class="shell outline-none">
-    <!-- ─── Hero ─── -->
-    <section id="about" class="grid gap-6 border-b border-line pt-0 pb-16 sm:pb-20" aria-labelledby="profile-title">
-      <figure class="group relative m-0 -mt-12 w-fit sm:-mt-18" data-intro>
-        <Image
-          src={portrait}
-          alt="Portrait of Janpol Hidalgo"
-          width={304}
-          height={304}
-          format="webp"
-          loading="eager"
-          fetchpriority="high"
-          class="size-22 rounded-full border-4 border-canvas object-cover shadow-[0_1px_2px_color-mix(in_srgb,var(--text-primary)_12%,transparent)] grayscale contrast-[1.05] transition-[filter,scale] duration-[540ms] ease-bounce group-hover:scale-[1.04] group-hover:grayscale-0 sm:size-28"
-        />
-      </figure>
-
-      <div>
-        <p class="meta" data-intro>SWE / Founder in the drafts folder</p>
-        <h1 id="profile-title" class="my-3 text-[clamp(2.75rem,8vw,4.5rem)] font-[550] leading-[0.94]">
-          {heroWords.map((word, index) => (
-            <>
-              <span class="inline-block will-change-[transform,filter]" data-word>{word}</span>{index < heroWords.length - 1 && ' '}
-            </>
-          ))}
-        </h1>
-        <p class="mb-8 text-lg" data-intro><em>…and I make things people actually have to use</em></p>
-        <p class="max-w-[62ch] text-muted" data-intro>
-          I'm a software engineer interested in what a system looks like on year three, not only on launch day. I build practical software, choose boring technology when boring wins, and leave systems the next person can understand.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3" data-intro>
-          <a
-            class="press group inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-canvas no-underline hover:bg-accent hover:text-white hover:shadow-[0_8px_24px_-8px_var(--accent-primary)]"
-            href="/projects"
-          >
-            View selected work
-            <ArrowRight size={15} class="transition-transform duration-[440ms] ease-bounce group-hover:translate-x-1" aria-hidden="true" />
-          </a>
-          <a
-            class="press inline-flex min-h-11 items-center rounded-full border border-line px-6 text-sm font-semibold text-ink no-underline hover:border-ink hover:bg-surface hover:text-ink"
-            href="/notes"
-          >
-            Read my writing
-          </a>
-        </div>
-      </div>
+  <main id="main" tabindex="-1" class="wide">
+    <section aria-label="Introduction">
+      <h1 class="id"><b>{SITE.name}</b> <span class="muted">{SITE.role}</span></h1>
+      <p class="lede">
+        {SITE.bio} Based in {SITE.location}. See the <a href="/work">work</a>, the <a href="/lab">lab</a>, what I'm{' '}<a href="/now">doing now</a>, or <a href="/notes">read</a> something.
+      </p>
     </section>
 
-    <section class={section} aria-labelledby="experience-title">
-      <SectionHeading id="experience-title" title="Selected experience" href="/experience" linkLabel="Full history" />
-      <div class="border-t border-line" data-reveal-group>
-        {featuredExperiences.map((experience) => (
-          <article class="grid gap-1 border-b border-line-subtle py-6 last:border-b-0 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-8" data-reveal-item>
-            <p class="meta">{experience.period}</p>
-            <div>
-              <h3 class="mb-1">{experience.title}</h3>
-              <p class="mb-2 text-[0.9375rem] text-muted">
-                {experience.website
-                  ? <a class="text-accent" href={experience.website} rel="noreferrer">{experience.company}</a>
-                  : experience.company}
-              </p>
-              <p class="m-0 max-w-[62ch] text-muted">{experience.description}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- ─── Featured projects ─── -->
-    <section class={section} aria-labelledby="projects-title">
-      <SectionHeading id="projects-title" title="Featured projects" href="/projects" linkLabel="All projects" />
-      <ProjectList limit={3} compact />
-    </section>
-
-    <!-- ─── Working with now (condensed stack) ─── -->
-    <section class={section} aria-labelledby="tools-title">
-      <SectionHeading id="tools-title" title="Working with now" href="/uses" linkLabel="Full stack" />
-      <ul class="m-0 flex list-none flex-wrap gap-2 p-0" data-reveal-group>
-        {workingWithNow.map((skill) => (
-          <li
-            class="press rounded-full border border-line px-3.5 py-1.5 text-sm whitespace-nowrap text-muted hover:-translate-y-0.5 hover:border-ink hover:text-ink"
-            data-reveal-item
-          >
-            {skill}
+    <section aria-label="Selected work">
+      <ol class="reel">
+        {showcase.map((p, i) => (
+          <li>
+            <a class="piece" href={`/work/${p.slug}`} data-name={p.name} data-line={p.cover!.line} aria-label={`${p.name}, ${p.status}. ${p.cover!.line}`}>
+              <div style={`view-transition-name:cover-${p.slug}`}>
+                <Cover name={p.name} alt={p.cover!.alt} eager={i === 0} />
+              </div>
+              <div class="cap">
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <span><h3>{p.name}</h3><span class="status" data-s={p.status}>{p.status}</span></span>
+                <span class="yr">{p.cover!.year}</span>
+                <p>{p.cover!.line}</p>
+              </div>
+            </a>
           </li>
+        ))}
+      </ol>
+      <p class="mono muted" style="margin-top:1.5rem"><a href="/work">All work and experiments</a> · Space previews a cover, right click for more.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="exp">
+      <h2 id="exp">Experience</h2>
+      <ol class="rows">
+        {experiences.map((e) => (
+          <li class="exp">
+            <time>{e.period}</time>
+            <div>
+              <h3>{e.title}, {e.company}</h3>
+              <p>{e.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sec" aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <ul class="rows">
+        {notes.map((n) => (
+          <li><a class="row" href={`/notes/${n.id}`}><span class="t">{n.data.title}</span><span class="mono muted">{n.data.date}</span></a></li>
         ))}
       </ul>
     </section>
 
-    <!-- ─── Beyond code ─── -->
-    <section class={section} aria-labelledby="beyond-title">
-      <SectionHeading id="beyond-title" title="Beyond code" />
-      <LiveShelf />
-    </section>
-
-    <!-- ─── Contact ─── -->
-    <section class={section} aria-labelledby="contact-title">
-      <div data-reveal>
-        <h2 id="contact-title">Get in touch</h2>
-        <p class="text-muted">Always happy to connect, so feel free to reach out and chat :&gt;</p>
-      </div>
-      <ProfileLinks />
+    <section class="sec" aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <p class="contact">
+        <a href={`mailto:${SITE.email}`}>Email</a>
+        <a href={SITE.github} rel="me">GitHub</a>
+        <a href={SITE.linkedin} rel="me">LinkedIn</a>
+        <a href={SITE.cvPath}>CV (PDF)</a>
+        <a href="/colophon">Colophon</a>
+      </p>
     </section>
   </main>
 </BaseLayout>

@@ -8,7 +8,6 @@ const required = [
   'rss.xml',
   'sitemap-0.xml',
   'sitemap-index.xml',
-  join('pagefind', 'pagefind.js'),
 ];
 
 for (const path of required) {

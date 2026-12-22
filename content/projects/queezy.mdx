@@ -1,0 +1,27 @@
+---
+project: "Queezy"
+---
+
+Upload a reviewer PDF and get quizzes and recall cards that point to the exact page. It also has a mastery view, group recall with join codes, and offline use. It is live; the repository is private.
+
+## Stack
+
+Vite and Bun on the client, Supabase for data, Gemini Flash (free tier) and Cloudflare Workers AI for generation.
+
+## Decisions worth reading
+
+<Callout type="note">
+**The PDF goes to the model directly.** pdf.js only counts pages. Page citations come from the model reading the document, not from a text-extraction pipeline.
+</Callout>
+
+<Callout type="note">
+**Local-first quiz and recall.** Changes are queued and sync when the connection returns.
+</Callout>
+
+<Callout type="note">
+**Feedback never reveals the answer.** This is a pedagogy rule, not a security boundary. Challenges are server-scored snapshots.
+</Callout>
+
+## Known limits
+
+Image-heavy or scanned PDFs get no picture-based questions yet.

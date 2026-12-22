@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
   );
 
   return rss({
-    title: 'Janpol Hidalgo — Notes',
+    title: 'Janpol Hidalgo - Notes',
     description: 'Engineering notes on backend systems, AI, and software craft.',
     site,
     items: notes.map((note) => ({

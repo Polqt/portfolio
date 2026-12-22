@@ -1,7 +1,6 @@
 import mdx from '@astrojs/mdx';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import expressiveCode from 'astro-expressive-code';
 import remarkGfm from 'remark-gfm';
@@ -30,9 +29,11 @@ export default defineConfig({
     ],
   },
   output: 'static',
-  site: 'https://janpolhidalgo.dev',
-  vite: {
-    optimizeDeps: { include: ['mermaid', 'motion'] },
-    plugins: [tailwindcss()],
+  redirects: {
+    '/projects': '/work',
+    '/projects/[slug]': '/work/[slug]',
+    '/experience': '/',
+    '/uses': '/colophon',
   },
+  site: 'https://janpolhidalgo.dev',
 });

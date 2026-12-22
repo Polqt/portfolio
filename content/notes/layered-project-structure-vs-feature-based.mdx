@@ -9,16 +9,15 @@ At the start, structure doesn't matter. You just want the thing to run. One file
 
 Once you have multiple features, multiple developers, real users, your folders start turning into chaos. That's usually the exact moment you have the least time to fix it properly.
 
-<Mermaid
-  title="Layered and feature-first project structures"
-  chart={`flowchart LR
-    A[Project] --> B[Layered]
-    A --> C[Feature-first]
-    B --> D[Controllers]
-    B --> E[Services]
-    C --> F[Authentication]
-    C --> G[Projects]`}
-/>
+```text
+Project
+├── Layered
+│   ├── Controllers
+│   └── Services
+└── Feature-first
+    ├── Authentication
+    └── Projects
+```
 
 ## The Classic Layered Structure
 
