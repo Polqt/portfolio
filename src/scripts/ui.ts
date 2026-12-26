@@ -20,7 +20,7 @@ function lens() {
     420,
   );
   const sel =
-    'a[href]:not(.skip), button:not([disabled]), [data-lens]';
+    'a[href]:not(.skip, [data-light]), button:not([disabled]), [data-lens]';
   let down = false;
   const place = (e: PointerEvent) => {
     if (!target) return;
@@ -108,6 +108,96 @@ function quickLook() {
       { duration: DUR.surface, easing: EASE.out, fill: 'both' },
     );
   };
+
+  // Touch: the same dialog as a sheet. One spring holds its offset, so it can be caught at any moment.
+  let tall = 1;
+  let leaving = false;
+  let scrim: Animation | null = null;
+  const sheet = new Spring(
+    1,
+    ([y]) => {
+      dlg.style.transform = `translateY(${y}px)`;
+      if (scrim) scrim.currentTime = 1 - Math.min(Math.max(y! / tall, 0), 1);
+      if (leaving && y! >= tall) dlg.close();
+    },
+    440,
+  );
+  const hold = () => {
+    cancelAnimationFrame(sheet.raf);
+    sheet.raf = 0;
+    leaving = false;
+  };
+  const fade = (from: number, to: number) =>
+    dlg.animate({ opacity: [from, to] }, { duration: DUR.state, easing: 'ease', fill: 'both' });
+  const rise = () => {
+    // The part hanging below the screen edge is only there for pulling up.
+    tall = innerHeight - dlg.getBoundingClientRect().top;
+    dlg.toggleAttribute('data-scrolls', dlg.scrollHeight > dlg.clientHeight + 1);
+    scrim = dlg.animate({ opacity: [0, 1] }, { duration: 1, fill: 'both', pseudoElement: '::backdrop' });
+    scrim.pause();
+    sheet.to([calm.matches ? tall : 0], true);
+    if (calm.matches) sheet.to([0]);
+    else anim = fade(0, 1);
+  };
+  const settle = (away: boolean) => {
+    leaving = away && calm.matches;
+    // Aim past the edge so it leaves at speed instead of easing into the last pixels.
+    if (calm.matches) sheet.to([away ? tall + 80 : 0]);
+    else if (away) (anim = fade(1, 0)).onfinish = () => dlg.close();
+    else sheet.to([0], true);
+  };
+  const dragSheet = () => {
+    let id = -1;
+    let moved = false;
+    let from = 0;
+    let trail: { y: number; t: number }[] = [];
+    dlg.addEventListener('pointerdown', e => {
+      if (id >= 0 || !dlg.classList.contains('sheet') || e.clientY < dlg.getBoundingClientRect().top) return;
+      if (dlg.hasAttribute('data-scrolls') && !(e.target as Element).closest('.ql-grab')) return;
+      id = e.pointerId;
+      moved = false;
+      hold();
+      from = e.clientY - sheet.x[0]!;
+      trail = [{ y: e.clientY, t: e.timeStamp }];
+    });
+    dlg.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      if (!moved) {
+        const d = e.clientY - trail[0]!.y;
+        if (Math.abs(d) < 8) return;
+        moved = true;
+        // Start from here, so crossing the threshold is not a jump.
+        from += d;
+        dlg.setPointerCapture(id);
+      }
+      trail = [...trail.filter(p => e.timeStamp - p.t < 100), { y: e.clientY, t: e.timeStamp }];
+      const y = e.clientY - from;
+      sheet.to([y < 0 ? (y * tall * 0.55) / (tall - 0.55 * y) : y], true);
+    });
+    const release = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      const recent = trail.filter(p => e.timeStamp - p.t < 100);
+      const a = recent[0];
+      const b = recent.at(-1);
+      const v = moved && a && b && b.t > a.t ? ((b.y - a.y) / (b.t - a.t)) * 1000 : 0;
+      sheet.v[0] = v;
+      // Where the throw would come to rest, at normal scroll deceleration. Moving up always means stay.
+      settle(e.type === 'pointerup' && v >= 0 && sheet.x[0]! + v * 0.499 > tall / 2);
+    };
+    dlg.addEventListener('pointerup', release);
+    dlg.addEventListener('pointercancel', release);
+    dlg.querySelector('.ql-grab')!.addEventListener('click', () => settle(true));
+    dlg.addEventListener('close', () => {
+      hold();
+      id = -1;
+      scrim?.cancel();
+      scrim = null;
+      dlg.style.transform = '';
+    });
+  };
+  dragSheet();
+
   const open = (a: HTMLAnchorElement, animate: boolean) => {
     const clone = coverOf(a);
     if (!clone) return;
@@ -121,12 +211,16 @@ function quickLook() {
       Object.assign(document.createElement('span'), { className: 'muted', textContent: a.dataset.line }),
       read,
     );
+    const touch = animate && !fine.matches;
+    dlg.classList.toggle('sheet', touch);
     dlg.showModal();
     parallaxFor(clone);
-    if (animate && live()) anim = zoom();
+    if (touch) rise();
+    else if (animate && live()) anim = zoom();
   };
   const close = () => {
     if (!dlg.open) return;
+    if (dlg.classList.contains('sheet')) return settle(true);
     if (!live() || !src) return dlg.close();
     if (!anim) {
       anim = zoom();
@@ -141,7 +235,17 @@ function quickLook() {
     anim = null;
   });
   dlg.addEventListener('click', e => {
-    if (e.target === dlg || (e.target as Element).closest('.cv')) close();
+    const t = e.target as Element;
+    if (dlg.classList.contains('sheet')) {
+      if (e.detail && e.clientY < dlg.getBoundingClientRect().top) close();
+    } else if (t === dlg || t.closest('.cv')) close();
+  });
+  // No hover to preview with, so a tap shows the cover first. Without script it is a plain link.
+  document.addEventListener('click', e => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a.piece');
+    if (!a || fine.matches || !e.detail || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    open(a, true);
   });
   // Escape and Space are keyboard-initiated, so no animation.
   document.addEventListener('keydown', e => {
@@ -191,6 +295,14 @@ function peek() {
     });
   });
   rows.forEach(a =>
+    // Pressed before the preview had time to appear: bring it now, so there is something to grow.
+    a.addEventListener('pointerdown', e => {
+      if (!fine.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+      clearTimeout(timer);
+      if (!el.hasAttribute('data-on')) show(a);
+    }),
+  );
+  rows.forEach(a =>
     a.addEventListener('click', e => {
       const cv = el.querySelector<HTMLElement>('.cv');
       if (cv && el.hasAttribute('data-on') && !(e.metaKey || e.ctrlKey || e.shiftKey))
@@ -213,6 +325,58 @@ function peek() {
     hide();
     el.replaceChildren();
   });
+  // The way back is the way in: the story's cover shrinks to its row, then leaves.
+  // ponytail: only when the page comes from the history cache; a fresh load reveals before this runs.
+  addEventListener('pagereveal', e => {
+    // TypeScript's DOM types do not have the Navigation API yet.
+    const nav = (window as { navigation?: { activation?: { from?: { url: string | null } } } }).navigation;
+    const from = e.viewTransition && nav?.activation?.from?.url;
+    const a = from && [...rows].find(r => r.href === from);
+    if (!a || !fine.matches) return;
+    const r = a.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    show(a);
+    const cv = el.querySelector<HTMLElement>('.cv');
+    if (!cv) return;
+    cv.style.viewTransitionName = coverName(a);
+    void e.viewTransition!.finished.then(() => {
+      cv.style.viewTransitionName = '';
+      if (!a.matches(':hover')) hide();
+    });
+  });
+}
+
+/** "200 milliseconds", felt: every other press answers late by exactly that much. */
+function lateness() {
+  const btn = document.querySelector<HTMLButtonElement>('.ms button');
+  if (!btn) return;
+  const tip = btn.nextElementSibling as HTMLElement;
+  let late = true;
+  let timer = 0;
+  const answer = (was: boolean) => {
+    tip.textContent = was ? 'That was 200 ms late. Press again.' : 'That was on time.';
+    // Keep it on screen wherever the phrase happened to wrap.
+    tip.style.translate = '';
+    const r = tip.getBoundingClientRect();
+    tip.style.translate = `${Math.min(0, innerWidth - 16 - r.right)}px 0`;
+    btn.dataset.hit = '';
+    tip.dataset.on = '';
+    timer = window.setTimeout(() => {
+      delete btn.dataset.hit;
+      timer = window.setTimeout(() => delete tip.dataset.on, 2400);
+    }, 140);
+  };
+  const press = () => {
+    clearTimeout(timer);
+    delete btn.dataset.hit;
+    const was = late;
+    late = !late;
+    if (was) timer = window.setTimeout(answer, 200, true);
+    else answer(false);
+  };
+  btn.addEventListener('pointerdown', e => e.button === 0 && press());
+  // Keyboard and assistive technology clicks have no pointer press before them.
+  btn.addEventListener('click', e => e.detail === 0 && press());
 }
 
 function parallaxFor(cv: HTMLElement) {
@@ -236,6 +400,33 @@ function parallaxFor(cv: HTMLElement) {
     ]);
   });
   cv.addEventListener('pointerleave', () => sp.to([0, 0]));
+}
+
+/* Light: follows the pointer over artwork and catches the card's edge.
+   Spotlight (Motion Primitives) and Magic Card (Magic UI), on this site's spring. See components/ui/LICENSES.md. */
+function light() {
+  document.querySelectorAll<HTMLElement>('[data-light]').forEach(host => {
+    const [edge, sheen] = ['edge', 'sheen'].map(c => {
+      const el = Object.assign(document.createElement('span'), { className: `light ${c}` });
+      el.setAttribute('aria-hidden', 'true');
+      return el;
+    }) as [HTMLElement, HTMLElement];
+    host.prepend(edge);
+    host.append(sheen);
+    const sp = new Spring(2, ([x, y]) => {
+      edge.style.transform = sheen.style.transform = `translate(${x}px,${y}px)`;
+    });
+    const off = () => host.removeAttribute('data-lit');
+    host.addEventListener('pointermove', e => {
+      if (!live() || e.pointerType !== 'mouse') return;
+      const r = host.getBoundingClientRect();
+      // It turns on where the pointer came in, then follows.
+      sp.to([e.clientX - r.left, e.clientY - r.top], !host.hasAttribute('data-lit'));
+      host.setAttribute('data-lit', '');
+    });
+    host.addEventListener('pointerleave', off);
+    host.addEventListener('pointercancel', off);
+  });
 }
 
 /* Context menu on a project: right click, long-press-free, Shift+F10 / menu key also work (native contextmenu event). */
@@ -355,6 +546,8 @@ function expand() {
 lens();
 expand();
 parallax();
+light();
 quickLook();
+lateness();
 peek();
 contextMenu();

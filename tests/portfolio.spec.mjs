@@ -61,9 +61,23 @@ test('command menu opens by keyboard, filters, and navigates', async ({ page }) 
   await expect(dlg).toBeHidden();
 });
 
+test('the command menu groups the full list, and arrows wrap around it', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const items = page.locator('.cmd li:not([hidden])');
+  const heading = () => page.locator('.cmd li[data-section]').first().evaluate(li => getComputedStyle(li, '::before').content);
+  expect(await heading()).toContain('Go to');
+  await page.keyboard.press('ArrowUp');
+  await expect(items.last()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(items.first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.type('e');
+  expect(await heading()).toBe('none');
+});
+
 test('status is communicated with text, not colour alone', async ({ page }) => {
   await page.goto('/work');
-  const statuses = await page.locator('.row .status').allInnerTexts();
+  const statuses = await page.locator('main .status').allInnerTexts();
   expect(statuses.length).toBeGreaterThanOrEqual(5);
   for (const s of statuses) expect(s.trim()).toMatch(/shipped|in progress|experiment/i);
 });
@@ -181,4 +195,211 @@ test('story images expand by keyboard and click, and return focus', async ({ pag
     await expect(page.locator('dialog.zm')).toBeHidden();
     await expect(img).toBeVisible();
   }
+});
+
+for (const [slug, name, late] of [['spillway', 'request', 5], ['tallyo', 'session', 5]]) {
+  test(`the ${name} story follows scrolling both ways without leaving the drawing`, async ({ page }) => {
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/work/${slug}`);
+      const story = page.locator(`[data-${name}-story]`);
+      const steps = story.locator('li');
+      const count = await steps.count();
+      for (const i of [...Array(count).keys(), 2, 0]) {
+        await steps.nth(i).locator('strong').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(story, `${width} step ${i}`).toHaveAttribute('data-step', String(i));
+        await expect(story.locator('.view')).toBeInViewport({ ratio: 0.95 });
+      }
+      // Back at the start, later outcomes are hidden again.
+      await expect(story.locator(`[data-from="${late}"]`).first()).toHaveCSS('opacity', '0');
+    }
+  });
+
+  test(`the ${name} story is complete without script`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+    await page.goto(`/work/${slug}`);
+    await expect(page.locator(`[data-${name}-story] [data-from="${late}"]`).first()).toHaveCSS('opacity', '1');
+    await expect(page.locator(`[data-${name}-story] li`)).toHaveCount(6);
+    await page.close();
+  });
+}
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+
+  // Real touch input through the browser, so touch-action and pointer capture are exercised too.
+  const drag = async (page, dy, { steps = 12, wait = 16, rest = 0 } = {}) => {
+    const cdp = await page.context().newCDPSession(page);
+    const box = await page.locator('.ql-grab').boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const send = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+    await send('touchStart', y);
+    for (let i = 1; i <= steps; i++) {
+      await send('touchMove', y + (dy * i) / steps);
+      await page.waitForTimeout(wait);
+    }
+    await page.waitForTimeout(rest);
+    await send('touchEnd');
+  };
+  const top = page => page.locator('dialog.ql').evaluate(d => d.getBoundingClientRect().top);
+  const open = async page => {
+    await page.goto('/');
+    await page.locator('a.piece').first().tap();
+    await expect(page.locator('dialog.ql.sheet')).toBeVisible();
+    let last = NaN;
+    await expect.poll(async () => { const now = await top(page); const still = now === last; last = now; return still; }).toBe(true);
+    return last;
+  };
+
+  test('tapping a project opens a sheet, and its button goes to the story', async ({ page }) => {
+    const y = await open(page);
+    await expect(page).toHaveURL(/:4321\/$/);
+    expect(y).toBeGreaterThan(0);
+    await expect(page.locator('.ql-cap a')).toBeInViewport({ ratio: 1 });
+    await page.locator('.ql-cap a').tap();
+    await expect(page).toHaveURL(/\/work\//);
+  });
+
+  test('the sheet returns after a short drag and leaves after a long drag or a flick', async ({ page }) => {
+    const ql = page.locator('dialog.ql');
+    const rest = await open(page);
+    await drag(page, 60, { rest: 150 });
+    await expect.poll(async () => Math.abs((await top(page)) - rest)).toBeLessThan(1);
+    await expect(ql).toBeVisible();
+    await drag(page, -120, { rest: 150 });
+    await expect.poll(async () => Math.abs((await top(page)) - rest)).toBeLessThan(1);
+    await drag(page, 380, { rest: 150 });
+    await expect(ql).toBeHidden();
+    await open(page);
+    await drag(page, 110, { steps: 4, wait: 4 });
+    await expect(ql).toBeHidden();
+  });
+
+  test('the sheet closes from its handle, the space above it and Escape, then opens again', async ({ page }) => {
+    const ql = page.locator('dialog.ql');
+    await open(page);
+    await page.locator('.ql-grab').tap();
+    await expect(ql).toBeHidden();
+    await open(page);
+    await page.touchscreen.tap(180, 20);
+    await expect(ql).toBeHidden();
+    await open(page);
+    await page.keyboard.press('Escape');
+    await expect(ql).toBeHidden();
+    await page.locator('a.piece').nth(1).tap();
+    await expect(ql).toBeVisible();
+  });
+});
+
+test('200 milliseconds answers late, then on time', async ({ page }) => {
+  await page.goto('/');
+  const took = () =>
+    page.locator('.ms button').evaluate(
+      btn =>
+        new Promise(done => {
+          const tip = btn.nextElementSibling;
+          const start = performance.now();
+          new MutationObserver((_, mo) => {
+            mo.disconnect();
+            done({ ms: performance.now() - start, text: tip.textContent });
+          }).observe(tip, { childList: true });
+          btn.click();
+        }),
+    );
+  const late = await took();
+  expect(late.ms).toBeGreaterThan(190);
+  expect(late.text).toContain('200 ms late');
+  const prompt = await took();
+  expect(prompt.ms).toBeLessThan(50);
+  expect(prompt.text).toContain('on time');
+});
+
+test('a quick press on a project still has a cover to grow into the story', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const row = page.locator('a.piece').first();
+  const name = `cover-${(await row.getAttribute('href')).split('/').pop()}`;
+  await page.evaluate(() => addEventListener('click', e => e.preventDefault()));
+  await row.click();
+  await expect(page.locator('.peek .cv')).toHaveCSS('view-transition-name', name);
+});
+
+test('stories end on the next side quest', async ({ page }) => {
+  await page.goto('/work/spillway');
+  await expect(page.locator('.next')).toContainText('Next side quest:');
+});
+
+test('the work page shows every cover in the bento and each cell opens its story', async ({ page }) => {
+  await page.goto('/work');
+  const cells = page.locator('.bento a.cell');
+  await expect(cells).toHaveCount(5);
+  await expect(cells.locator('.cv')).toHaveCount(5);
+  await cells.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/tallyo\/?$/);
+});
+
+test('light follows the mouse over artwork and leaves with it', async ({ page }) => {
+  await page.goto('/work');
+  const cell = page.locator('.bento a.cell').first();
+  await cell.hover();
+  await page.mouse.move(500, 500);
+  await expect(cell).toHaveAttribute('data-lit', '');
+  await page.mouse.move(5, 5);
+  await expect(cell).not.toHaveAttribute('data-lit');
+});
+
+test('reduced motion turns off the light, the orbit and the text reveal', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('http://127.0.0.1:4321/work');
+  const cell = page.locator('.bento a.cell').first();
+  await cell.hover();
+  await expect(cell.locator('.light.sheen')).toBeHidden();
+  await page.goto('http://127.0.0.1:4321/work/spillway');
+  for (const s of ['.orbit .o', '.tagline .w']) {
+    expect(await page.locator(s).first().evaluate((el) => getComputedStyle(el).animationName), s).toBe('none');
+  }
+  await ctx.close();
+});
+
+test('the orbit can be stopped', async ({ page }) => {
+  await page.goto('/work/spillway');
+  const state = () => page.locator('.orbit .o').first().evaluate((el) => getComputedStyle(el).animationPlayState);
+  expect(await state()).toBe('running');
+  await page.getByLabel('Hold still').focus();
+  await page.keyboard.press('Space');
+  expect(await state()).toBe('paused');
+});
+
+test('orbit labels clear the centre and the screen edge at every angle', async ({ browser }) => {
+  for (const width of [320, 375, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto('http://127.0.0.1:4321/work/spillway');
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const c = document.querySelector('.ring code').getBoundingClientRect();
+      for (const o of document.querySelectorAll('.orbit .o')) {
+        const [a] = o.getAnimations();
+        a.pause();
+        for (let t = 0; t < 48000; t += 500) {
+          a.currentTime = t;
+          const r = o.getBoundingClientRect();
+          const hit = r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top;
+          if (hit || r.left < 0 || r.right > innerWidth) out.push(`${o.textContent} at ${t}`);
+        }
+      }
+      return out;
+    });
+    expect(bad, `${width}px`).toEqual([]);
+    await ctx.close();
+  }
+});
+
+test('a story tagline is one readable sentence to assistive tech', async ({ page }) => {
+  await page.goto('/work/spillway');
+  await expect(page.locator('.tagline .sr-only')).toHaveText(/^Self-hosted LLM gateway in one Go binary\./);
+  await expect(page.locator('.tagline > [aria-hidden="true"], .tagline [aria-hidden="true"]').first()).toBeVisible();
 });

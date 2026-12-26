@@ -25,7 +25,7 @@ export function ghost(
   cursor.className = 'ghost';
   cursor.setAttribute('aria-hidden', 'true');
   cursor.innerHTML =
-    '<i></i><svg viewBox="0 0 16 22"><path d="M1 1v17l4.4-4.2 3 6.9 3-1.3-3-6.8H15z"/></svg>';
+    '<i></i><svg viewBox="0 0 16 22"><path d="M1 1v17l4.4-4.2 3 6.9 3-1.3-3-6.8H15z"/></svg><b>agent</b>';
 
   let visible = false;
   let busy = false; // the visitor is hovering or has focus inside

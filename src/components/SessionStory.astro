@@ -1,0 +1,160 @@
+---
+// One work session that goes wrong, followed by scrolling. Times are a sample day.
+// Without script it is the finished drawing next to a list.
+const steps = [
+  ['You press start', 'Tallyo saves two readings: the time on the clock, and a counter that only moves forward.'],
+  ['You pause', 'The stretch is closed and saved. Two hours are now on disk.'],
+  ['You pick it up again', 'A second stretch begins, and the count carries on from two hours.'],
+  ['The app crashes', 'It was an hour into that stretch, and the stretch was never closed.'],
+  ['You open it again', 'The same session is there, with its start time, marked as interrupted. The total goes back to what was saved.'],
+  ['You stop, and decide', 'The two hours stand. The counter started over with the app, so the rest is kept apart and flagged for you to review.'],
+];
+---
+
+<figure class="fig out scrolly" data-session-story>
+  <div class="view" aria-hidden="true">
+    <svg viewBox="0 0 360 240" fill="none">
+      <text class="total" x="20" y="48">2:00</text>
+      <text class="state end" x="340" y="46">needs review</text>
+
+      <rect class="track" x="20" y="72" width="320" height="28" rx="5" />
+      <rect class="saved" x="20" y="72" width="160" height="28" rx="5" />
+      <rect class="open" x="220" y="72" width="0" height="28" rx="5" />
+      <rect class="gap" x="220" y="72" width="120" height="28" rx="5" data-from="4" />
+      <text class="note mid" x="280" y="90" data-from="4">not measured</text>
+      <path class="crash" d="M296 60l8 8m0-8l-8 8" data-from="3" />
+      <path class="head" d="M20 66V106" />
+
+      <text class="note" x="20" y="122">09:00</text>
+      <text class="note mid" x="180" y="122" data-from="1">11:00</text>
+      <text class="note mid" x="220" y="122" data-from="2">11:30</text>
+      <text class="note end" x="290" y="67" data-from="3">12:30</text>
+      <text class="note end" x="342" y="122" data-from="4">13:00</text>
+
+      <text class="note" x="20" y="158">on disk</text>
+      <path class="rule" d="M20 166H340" />
+      <text x="20" y="184">started</text>
+      <text class="end" x="340" y="184">09:00</text>
+      <g data-from="1">
+        <text x="20" y="206">09:00 to 11:00</text>
+        <text class="end" x="340" y="206">2:00</text>
+      </g>
+      <g data-from="5">
+        <text x="20" y="228">11:30 to 13:00</text>
+        <text class="end warn" x="340" y="228">review</text>
+      </g>
+    </svg>
+  </div>
+  <ol>
+    {steps.map(([title, text]) => (
+      <li>
+        <div>
+          <strong>{title}</strong>
+          <p>{text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  text {
+    fill: var(--ink);
+    font: 500 12px var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .total {
+    font-size: 40px;
+    letter-spacing: -0.04em;
+    transition: opacity 180ms var(--ease);
+  }
+  /* The app is gone, so the number on screen is only the last one it showed. */
+  [data-step='3'] .total {
+    opacity: 0.35;
+  }
+  .note {
+    font-size: 10px;
+    fill: var(--muted);
+  }
+  .mid {
+    text-anchor: middle;
+  }
+  .end {
+    text-anchor: end;
+  }
+  .warn {
+    fill: light-dark(#a2421c, #f09a74);
+  }
+  .track {
+    fill: var(--soft);
+  }
+  .saved {
+    fill: var(--ink);
+  }
+  .open {
+    fill: var(--accent);
+  }
+  .gap {
+    fill: var(--bg);
+    stroke: var(--muted);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 4;
+  }
+  .rule {
+    stroke: var(--line);
+  }
+  .crash {
+    stroke: light-dark(#a2421c, #f09a74);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .head {
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    opacity: 0;
+  }
+  [data-live] .head {
+    opacity: 1;
+  }
+  [data-from] {
+    transition: opacity 180ms var(--ease);
+  }
+  [data-wait] {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { calm, Spring } from '@/scripts/motion';
+  import { follow } from '@/scripts/story';
+
+  // 80 units to the hour, from 09:00 at x = 20. Where the day stands at each step.
+  const HOUR = 80;
+  const AT = [20, 180, 220, 300, 340, 340];
+  const STATE = ['running', 'paused', 'running', 'app closed', 'interrupted', 'needs review'];
+
+  document.querySelectorAll<HTMLElement>('[data-session-story]').forEach(root => {
+    const $ = (s: string) => root.querySelector<SVGElement>(s)!;
+    const [total, state, saved, open, head] = ['.total', '.state', '.saved', '.open', '.head'].map($);
+    let step = 0;
+    const spring = new Spring(
+      1,
+      ([x]) => {
+        const first = Math.min(Math.max(x! - 20, 0), 160);
+        // Reopened, the app can no longer vouch for the second stretch.
+        const second = step < 4 ? Math.min(Math.max(x! - 220, 0), 80) : 0;
+        head!.setAttribute('transform', `translate(${x! - 20} 0)`);
+        saved!.setAttribute('width', String(first));
+        open!.setAttribute('width', String(second));
+        const min = Math.round(((first + second) / HOUR) * 60);
+        total!.textContent = `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
+      },
+      120,
+    );
+    follow(root, (n, first) => {
+      step = n;
+      state!.textContent = STATE[n]!;
+      spring.to([AT[n]!], first || !calm.matches);
+    });
+  });
+</script>

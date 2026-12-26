@@ -1,0 +1,26 @@
+---
+// Port of Motion Primitives "Text Effect" (MIT, see LICENSES.md): per="word", preset="fade-in-blur".
+// Changed: CSS keyframes instead of Motion, and a tighter travel, blur and stagger so the line is read, not watched.
+type Props = { text: string };
+const words = Astro.props.text.split(/\s+/);
+---
+
+<span class="sr-only">{Astro.props.text}</span><span aria-hidden="true">{words.map((w, i) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}</span>
+
+<style>
+  .w {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .w {
+      animation: fade-in-blur 300ms var(--ease) calc(var(--i) * 30ms) backwards;
+    }
+  }
+  @keyframes fade-in-blur {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+      filter: blur(6px);
+    }
+  }
+</style>

@@ -3,6 +3,8 @@ project: "Spillway"
 ---
 
 import Demo from '../../src/components/demos/Demo.astro';
+import OrbitingCircles from '../../src/components/ui/OrbitingCircles.astro';
+import RequestStory from '../../src/components/RequestStory.astro';
 import lifecycle from '../../src/assets/diagrams/spillway/lifecycle.svg?raw';
 import lifecycleNarrow from '../../src/assets/diagrams/spillway/lifecycle-narrow.svg?raw';
 import routing from '../../src/assets/diagrams/spillway/routing.svg?raw';
@@ -25,6 +27,19 @@ spillway check
 spillway serve   # 127.0.0.1:8080, dashboard at /dashboard
 ```
 
+<OrbitingCircles
+  center={'127.0.0.1\n:8080'}
+  items={['Chat Completions', 'Responses', 'Anthropic Messages']}
+  label="Three request formats, Chat Completions, Responses and Anthropic Messages, circle one address: 127.0.0.1:8080."
+/>
+
+## Follow one request
+
+<RequestStory />
+
+<details>
+<summary>The same trip as a map, with every exit</summary>
+
 <figure class="fig out dg">
   <div class="rail" tabindex="0" role="group" aria-label="Diagram: request lifecycle">
     <div class="wide" set:html={lifecycle} />
@@ -32,6 +47,8 @@ spillway serve   # 127.0.0.1:8080, dashboard at /dashboard
   </div>
   <figcaption>One request, from the local check to the accounting.</figcaption>
 </figure>
+
+</details>
 
 ## Who gets asked
 
