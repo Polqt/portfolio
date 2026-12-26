@@ -34,5 +34,5 @@ export default defineConfig({
     '/projects/[slug]': '/work/[slug]',
     '/experience': '/',
   },
-  site: 'https://janpolhidalgo.dev',
+  site: 'https://yojepoy.vercel.app',
 });
