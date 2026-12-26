@@ -309,8 +309,11 @@ test.describe('on a touch screen', () => {
         grab.dispatchEvent(
           new PointerEvent(type, { bubbles: true, pointerId: 7, clientY: d.getBoundingClientRect().top + 9 }),
         );
+      // Dismissed twice: the first fade must not close it after the catch either.
       grab.click();
-      await new Promise(r => setTimeout(r, 60));
+      await new Promise(r => setTimeout(r, 40));
+      grab.click();
+      await new Promise(r => setTimeout(r, 40));
       send('pointerdown');
       await new Promise(r => setTimeout(r, 400));
       send('pointerup');
@@ -343,7 +346,7 @@ test('the request story ends with the token on its way to the ledger', async ({ 
   await story.locator('li').last().locator('strong').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(story).toHaveAttribute('data-step', '5');
   await expect
-    .poll(() => story.locator('.token').evaluate(t => t.getAttribute('transform').match(/[\d.]+/g).map(n => Math.round(n))))
+    .poll(() => story.locator('.token').evaluate(t => t.getAttribute('transform').match(/-?[\d.]+/g).map(n => Math.round(n))))
     .toEqual([170, 184]);
 });
 

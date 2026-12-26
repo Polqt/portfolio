@@ -135,21 +135,24 @@ function quickLook() {
     tall = innerHeight - dlg.getBoundingClientRect().top + y;
     dlg.toggleAttribute('data-scrolls', dlg.scrollHeight > dlg.clientHeight + 1);
   };
-  const fade = (from: number, to: number) =>
-    dlg.animate({ opacity: [from, to] }, { duration: DUR.state, easing: 'ease', fill: 'both' });
+  // One fade at a time, from whatever is on screen: an older one left running would still close the sheet.
+  const fade = (to: 0 | 1, from = getComputedStyle(dlg).opacity) => {
+    anim?.cancel();
+    return (anim = dlg.animate({ opacity: [from, String(to)] }, { duration: DUR.state, easing: 'ease', fill: 'both' }));
+  };
   const rise = () => {
     measure(0);
     scrim = dlg.animate({ opacity: [0, 1] }, { duration: 1, fill: 'both', pseudoElement: '::backdrop' });
     scrim.pause();
     sheet.to([calm.matches ? tall : 0], true);
     if (calm.matches) sheet.to([0]);
-    else anim = fade(0, 1);
+    else fade(1, '0');
   };
   const settle = (away: boolean) => {
     leaving = away && calm.matches;
     // Aim past the edge so it leaves at speed instead of easing into the last pixels.
     if (calm.matches) sheet.to([away ? tall + 80 : 0]);
-    else if (away) (anim = fade(1, 0)).onfinish = () => dlg.close();
+    else if (away) fade(0).onfinish = () => dlg.close();
     else sheet.to([0], true);
   };
   addEventListener('resize', () => {
