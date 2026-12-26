@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Cover from '@/components/Cover.astro';
+import TextEffect from '@/components/ui/TextEffect.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Callout from '@/components/mdx/Callout.astro';
 import Tabs from '@/components/mdx/Tabs.astro';
@@ -33,7 +34,7 @@ const ld = {
   <script type="application/ld+json" set:html={JSON.stringify(ld)} is:inline />
   <main id="main" tabindex="-1" class="story" data-p={project.slug}>
     <h1><span style={`view-transition-name:t-${project.slug}`}>{project.name}</span></h1>
-    <p class="tagline">{project.cover?.line ?? project.description}</p>
+    <p class="tagline"><TextEffect text={project.cover?.line ?? project.description} /></p>
     <p class="meta">
       <span class="status" data-s={project.status}>{project.status}</span>
       {live && <a href={live}>Live</a>}
@@ -41,11 +42,11 @@ const ld = {
       {!live && !repo && <span class="muted">No public link yet</span>}
     </p>
     {project.cover && (
-      <div class="hero" style={`view-transition-name:cover-${project.slug}`}>
+      <div class="hero" data-light style={`view-transition-name:cover-${project.slug}`}>
         <Cover name={project.name} alt={project.cover.alt} eager />
       </div>
     )}
     <div class="prose">{Content ? <Content components={{ Callout, Tabs, Tab }} /> : <p>{project.description}</p>}</div>
-    <p class="next">Next, <a href={`/work/${next.slug}`}>{next.name}</a>. Or <a href="/work">every project</a>.</p>
+    <p class="next">Next side quest: <a href={`/work/${next.slug}`}>{next.name}</a>. Or <a href="/work">every project</a>.</p>
   </main>
 </BaseLayout>

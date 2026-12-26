@@ -7,6 +7,7 @@ import Demo from '../../src/components/demos/Demo.astro';
 import onBreak from '../../src/assets/work/tallyo/break.png';
 import paper from '../../src/assets/work/tallyo/window-paper.png';
 import paperDetail from '../../src/assets/work/tallyo/window-paper-detail.png';
+import SessionStory from '../../src/components/SessionStory.astro';
 import earnings from '../../src/assets/work/tallyo/earnings.png';
 
 It is the end of the week. You worked a retainer and a second job, the rate changed partway through the month, and the invoice has to be right. The hours live wherever the timer put them, so the timer had better be somewhere you actually use it, and it had better not lose anything.
@@ -41,9 +42,10 @@ Jobs can be hourly, salaried or fixed price. Rates are effective-dated, so chang
 
 Time data is the kind you cannot reconstruct from memory, so integrity wins over write speed.
 
+<SessionStory />
+
 - SQLite in WAL mode with `synchronous=FULL`, and one worker that owns every write.
 - A safety backup is taken before any migration.
-- A running session comes back after a crash. It pauses on suspend and waits for you to resume it.
 - A very long session, or a clock that looks wrong, is flagged for review. It is never corrected behind your back.
 
 The design target is 100,000 sessions. Backups are JSON and verified on restore, with CSV and PDF statements for everything that leaves the app.

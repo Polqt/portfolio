@@ -332,7 +332,7 @@ kbd {
   border-bottom-color: var(--ink);
 }
 
-/* ── Command menu: native dialog, opens instantly (keyboard-initiated, used often) ── */
+/* ── Dialogs ── */
 dialog {
   padding: 0;
   width: min(36rem, 100% - 2rem);
@@ -345,56 +345,6 @@ dialog {
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.35);
-}
-.cmd input {
-  width: 100%;
-  height: 3.25rem;
-  padding: 0 1rem;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  outline: none;
-}
-.cmd ul {
-  list-style: none;
-  margin: 0;
-  padding: 0.375rem;
-  max-height: min(22rem, 50dvh);
-  overflow-y: auto;
-}
-.cmd li a {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 0.625rem;
-  border-radius: 6px;
-  text-decoration: none;
-  font-size: 0.9375rem;
-}
-.cmd li a small {
-  color: var(--muted);
-  font: 500 0.75rem/1 var(--mono);
-}
-.cmd li[aria-selected='true'] a {
-  background: var(--soft);
-}
-.cmd .none {
-  padding: 1rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-.cmd .foot {
-  display: flex;
-  gap: 1rem;
-  padding: 0.625rem 1rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.75rem;
 }
 
 /* ── Page transitions: the project name travels from the index to its story ── */
@@ -524,6 +474,57 @@ kbd {
   }
 }
 
+/* ── "200 milliseconds": the phrase can be pressed, and says how it felt ── */
+.ms {
+  position: relative;
+  display: inline-block;
+}
+.ms button {
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  text-decoration: underline dotted 1px var(--muted);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+/* No shared press feedback here: a late answer has to be late. */
+.ms button:active {
+  scale: none;
+}
+/* The answer lands in one frame. Only letting go is eased. */
+.ms button[data-hit] {
+  background: var(--ink);
+  color: var(--bg);
+  scale: 0.96;
+  transition: none;
+}
+.ms [role='status'] {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.375rem);
+  z-index: 2;
+  width: max-content;
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+}
+.ms [data-on] {
+  opacity: 1;
+  transition: none;
+}
+
 /* ── Covers: their own type, wherever they appear ── */
 .cv {
   font-family: var(--display);
@@ -580,13 +581,49 @@ kbd {
   }
 }
 
+/* ── Light: a soft lamp under the pointer, on artwork only. Neutral, so the cover keeps its colour ── */
+[data-light] {
+  position: relative;
+}
+.light {
+  position: absolute;
+  left: -12rem;
+  top: -12rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+.light.edge {
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 55%, transparent), transparent);
+}
+.light.sheen {
+  z-index: 1;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05) 50%, transparent);
+}
+[data-lit] > .light {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .light {
+    display: none;
+  }
+}
+
 /* ── Press: every button answers on the way down ── */
 @media (prefers-reduced-motion: no-preference) {
-  :where(button) {
+  :where(button, .ql-cap a, .cmd li a) {
     transition: scale 120ms var(--ease);
   }
-  :where(button:active:not(:disabled)) {
+  :where(button:active:not(:disabled), .ql-cap a:active) {
     scale: 0.97;
+  }
+  /* Wide rows: the same few pixels of give. */
+  :where(.cmd li a:active) {
+    scale: 0.99;
   }
 }
 
@@ -638,23 +675,97 @@ dialog.ql {
   box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.55);
 }
 .ql-cap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.25rem;
-  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.5rem;
+  margin-top: 1.25rem;
   font-size: 0.9375rem;
 }
 .ql-cap span:first-child {
   font-weight: 600;
 }
 .ql-cap .muted {
-  flex: 1 1 14rem;
+  grid-row: 2;
 }
 .ql-cap a {
-  min-height: 2.5rem;
+  grid-area: 1 / 2 / 3;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+}
+.ql-grab {
+  display: none;
+}
+
+/* ── Touch: Quick Look is a sheet. ui.ts moves it; nothing here animates its position. ── */
+dialog.ql.sheet {
+  width: 100%;
+  max-width: 34rem;
+  margin: auto auto 0;
+  /* The extra depth below the edge is what shows when it is pulled up. */
+  padding: 0 1rem calc(1rem + env(safe-area-inset-bottom) + 6rem);
+  margin-bottom: -6rem;
+  max-height: calc(94dvh + 6rem);
+  overflow: hidden auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -12px 48px -12px rgb(0 0 0 / 0.35);
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+dialog.ql.sheet[data-scrolls] {
+  touch-action: pan-y;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:has(dialog.sheet[open]) {
+  overflow: hidden;
+}
+.sheet .ql-grab {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+}
+.ql-grab::before {
+  content: '';
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 1rem;
+  background: var(--muted);
+  opacity: 0.5;
+}
+.sheet .cv {
+  max-width: 78dvh;
+  margin-inline: auto;
+  box-shadow: none;
+}
+.sheet .ql-cap {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+.sheet .ql-cap a {
+  grid-area: 3 / 1;
+  min-height: 3.125rem;
+  margin-top: 1rem;
 }
 
 /* ── Context menu: native popover, grows from the pointer ── */
@@ -718,7 +829,7 @@ dialog.ql {
   }
 }
 
-/* ── Spotlight-style palette ── */
+/* ── Command menu: opens instantly (keyboard-initiated, used often). Every text edge sits at 1.25rem. ── */
 dialog.cmd {
   width: min(38rem, 100% - 2rem);
   margin: 14vh auto auto;
@@ -729,14 +840,56 @@ dialog.cmd {
   box-shadow: 0 32px 80px -20px rgb(0 0 0 / 0.45);
 }
 .cmd input {
+  width: 100%;
   height: 3.75rem;
   padding: 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 1.125rem;
   letter-spacing: -0.01em;
+  outline: none;
+}
+.cmd ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  max-height: min(24rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 0.5rem;
+}
+/* Section names show while browsing. A search is one ranked list, so each row says what it is instead. */
+.cmd:not([data-filtered]) li[data-section]::before {
+  content: attr(data-section);
+  content: attr(data-section) / '';
+  display: block;
+  padding: 0.875rem 0.75rem 0.375rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.cmd:not([data-filtered]) li:first-child::before {
+  padding-top: 0.375rem;
+}
+.cmd:not([data-filtered]) small[data-same] {
+  display: none;
 }
 .cmd li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
   min-height: 2.75rem;
-  border-radius: 9px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+.cmd li a small {
+  color: var(--muted);
+  font: 500 0.75rem/1 var(--mono);
 }
 .cmd li[aria-selected='true'] a {
   background: var(--ink);
@@ -745,6 +898,29 @@ dialog.cmd {
 .cmd li[aria-selected='true'] small {
   color: inherit;
   opacity: 0.7;
+}
+.cmd .none {
+  margin: 0;
+  padding: 1rem 1.25rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.cmd .foot {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+/* No keyboard to hint at, and the on-screen one needs the room. */
+@media (hover: none) {
+  dialog.cmd {
+    margin-top: 1rem;
+  }
+  .cmd .foot {
+    display: none;
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   dialog.cmd,
@@ -823,6 +999,11 @@ dialog.cmd {
 }
 .story .hero {
   margin-top: 2.5rem;
+  border-radius: 10px;
+  isolation: isolate;
+  /* Keeps the light inside, but leaves room for the cover's 1px edge. */
+  overflow: clip;
+  overflow-clip-margin: 1px;
 }
 .story .hero .cv {
   box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08));
@@ -991,4 +1172,70 @@ dialog.cmd {
 
 .prose figure:has(table) {
   margin-inline: 0;
+}
+
+/* ── Scroll stories: a drawing that stays beside the step being read ── */
+.story .scrolly {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  column-gap: 3.5rem;
+}
+.scrolly .view {
+  position: sticky;
+  top: calc(50vh - 9.5rem);
+  align-self: start;
+}
+.scrolly svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.story .scrolly ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story .scrolly li {
+  display: grid;
+  align-items: center;
+  min-height: 52vh;
+  margin: 0;
+}
+.story .scrolly li strong {
+  font-weight: 600;
+}
+.story .scrolly li p {
+  margin: 0.25rem 0 0;
+}
+.scrolly[data-live] li {
+  color: var(--muted);
+  transition: color 180ms var(--ease);
+}
+.scrolly[data-live] li[data-now] {
+  color: var(--ink);
+}
+@media (max-width: 40rem) {
+  .story .scrolly {
+    display: block;
+  }
+  .scrolly .view {
+    top: 0;
+    z-index: 1;
+    padding-block: 1rem;
+    background: var(--bg);
+  }
+  .story .scrolly li {
+    min-height: 46vh;
+  }
+}
+/* Too short to hold a drawing and the text at once. */
+@media (max-height: 30rem) {
+  .scrolly .view {
+    position: static;
+  }
+  .story .scrolly li {
+    min-height: 0;
+    padding-block: 0.75rem;
+  }
 }

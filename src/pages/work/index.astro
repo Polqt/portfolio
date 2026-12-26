@@ -1,14 +1,24 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import BentoCard from '@/components/ui/BentoCard.astro';
 import { work } from '@/data/work';
+
+const covered = work.filter((p) => p.cover);
+const rest = work.filter((p) => !p.cover);
 ---
 
 <BaseLayout title="Work | Janpol Hidalgo" description="Shipped work, work in progress and experiments, with engineering case studies.">
   <main id="main" tabindex="-1" class="col">
     <h1>Work</h1>
-    <p class="muted" style="margin-top:.75rem">Everything I have built that is worth a page, newest first. Marks show whether it shipped, is in progress, or is an experiment.</p>
-    <ul class="rows" style="margin-top:2rem">
-      {work.map((p) => (
+    <p class="muted" style="margin-top:.75rem">Everything I have built that is worth a page. Marks show whether it shipped, is in progress, or is an experiment.</p>
+    <div class="bento">
+      {covered.map((p, i) => (
+        <BentoCard name={p.name} slug={p.slug} status={p.status} line={p.cover!.line} eager={i === 0}
+          sizes={i === 0 ? '(min-width: 60rem) 43rem, 100vw' : '(min-width: 40rem) 30rem, 100vw'} />
+      ))}
+    </div>
+    <ul class="rows">
+      {rest.map((p) => (
         <li>
           <a class="row" href={`/work/${p.slug}`}>
             <span class="t">{p.name}</span>
@@ -20,3 +30,45 @@ import { work } from '@/data/work';
     </ul>
   </main>
 </BaseLayout>
+
+<style>
+  .bento {
+    --out: min(100vw - 2 * var(--gutter), var(--wide));
+    display: grid;
+    gap: 1rem;
+    width: var(--out);
+    margin: 2.5rem calc(50% - var(--out) / 2) 3rem;
+  }
+  @media (min-width: 40rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bento > :global(:first-child) {
+      grid-column: span 2;
+    }
+  }
+  /* One large, two beside it, two below. 17:7 makes the first row's heights meet with every cover at its own 3:2. */
+  @media (min-width: 60rem) {
+    .bento {
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+    }
+    .bento > :global(*) {
+      grid-column: span 12;
+    }
+    .bento > :global(:first-child) {
+      grid-area: span 2 / span 17;
+    }
+    .bento > :global(:nth-child(2)),
+    .bento > :global(:nth-child(3)) {
+      grid-column: span 7;
+    }
+    .bento > :global(:first-child p) {
+      margin-top: 0.25rem;
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+  }
+</style>

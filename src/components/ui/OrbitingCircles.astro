@@ -1,0 +1,106 @@
+---
+// Port of Magic UI "Orbiting Circles" (MIT, see LICENSES.md): same keyframes, path circle and angle maths.
+// Changed: labels instead of icons, a fixed centre, radius set in CSS so phones get a smaller ring,
+// 48s a turn instead of 20s, and a way to stop it.
+type Props = { center: string; items: string[]; label: string };
+const { center, items, label } = Astro.props;
+---
+
+<figure class="fig orbit">
+  <div class="ring" role="img" aria-label={label}>
+    <svg aria-hidden="true"><circle cx="50%" cy="50%" /></svg>
+    <code>{center}</code>
+    {items.map((item, i) => <span class="o" style={`--angle:${(360 / items.length) * i}`}>{item}</span>)}
+  </div>
+  <label class="stop"><input type="checkbox" /> <span>Hold still</span></label>
+</figure>
+
+<style>
+  .orbit {
+    --radius: 132;
+  }
+  .ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc((var(--radius) * 2 + 40) * 1px);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  circle {
+    r: calc(var(--radius) * 1px);
+    fill: none;
+    stroke: var(--line);
+  }
+  .ring code {
+    padding: 0;
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    white-space: pre-line;
+  }
+  .o {
+    position: absolute;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+    animation: orbit 48s linear infinite;
+  }
+  @keyframes orbit {
+    from {
+      transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+    }
+    to {
+      transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg - 360deg));
+    }
+  }
+  .ring:hover .o,
+  .orbit:has(:checked) .o {
+    animation-play-state: paused;
+  }
+  .stop {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin: 0.5rem auto 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .stop input {
+    accent-color: var(--ink);
+  }
+  @media (max-width: 40rem) {
+    .orbit {
+      --radius: 100;
+    }
+    /* Two lines, so a label never crosses the centre or the screen edge. */
+    .o {
+      width: min-content;
+      padding-inline: 0.5rem;
+      border-radius: 1rem;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .o {
+      animation: none;
+    }
+    .stop {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+// Port of Magic UI "Bento Grid" (MIT, see LICENSES.md): media slot, then text that slides up to uncover the call to action.
+// Changed: the whole card is one link, the media is a project cover, colours are the site's tokens. ui.ts adds the light.
+import Cover from '@/components/Cover.astro';
+import type { Status } from '@/data/work';
+
+type Props = { name: string; slug: string; status: Status; line: string; sizes: string; eager?: boolean };
+const { name, slug, status, line, sizes, eager = false } = Astro.props;
+---
+
+<a class="cell" href={`/work/${slug}`} data-light>
+  <div class="media" aria-hidden="true" style={`view-transition-name:cover-${slug}`}>
+    <Cover {name} alt="" {sizes} {eager} />
+  </div>
+  <div class="body">
+    <h2 class="t"><span style={`view-transition-name:t-${slug}`}>{name}</span></h2>
+    <span class="status" data-s={status}>{status}</span>
+    <p>{line}</p>
+  </div>
+  <span class="cta" aria-hidden="true">Read the story</span>
+</a>
+
+<style>
+  .cell {
+    --lift: 2.25rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 1px;
+    border-radius: 12px;
+    background: var(--line);
+    color: inherit;
+    text-decoration: none;
+    transition: scale 120ms var(--ease);
+  }
+  .media {
+    overflow: hidden;
+    border-radius: 11px 11px 0 0;
+  }
+  .media :global(.cv) {
+    border-radius: 0;
+  }
+  .body {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 1rem;
+    border-radius: 0 0 11px 11px;
+    background: var(--bg);
+    transition: transform 240ms var(--ease);
+  }
+  .body p {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .cta {
+    position: absolute;
+    z-index: 1;
+    inset: auto 1px 1px;
+    height: calc(var(--lift) + 1rem);
+    display: flex;
+    align-items: end;
+    padding: 0 1rem 0.875rem;
+    border-radius: 0 0 11px 11px;
+    background: var(--bg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .cell:focus-visible .body {
+    transform: translateY(calc(-1 * var(--lift)));
+    transition: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cell:hover .body {
+      transform: translateY(calc(-1 * var(--lift)));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cell:active {
+      scale: 0.99;
+    }
+  }
+</style>
