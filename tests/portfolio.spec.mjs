@@ -290,6 +290,75 @@ test.describe('on a touch screen', () => {
     await page.locator('a.piece').nth(1).tap();
     await expect(ql).toBeVisible();
   });
+
+  test('turning the screen with the sheet open measures it again', async ({ page }) => {
+    await open(page);
+    await page.setViewportSize({ width: 740, height: 360 });
+    await expect(page.locator('dialog.ql')).toHaveAttribute('data-scrolls', '');
+    const shown = 360 - (await top(page));
+    await drag(page, shown * 0.65, { rest: 150 });
+    await expect(page.locator('dialog.ql')).toBeHidden();
+  });
+
+  test('with reduced motion a sheet on its way out can still be caught', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const state = await page.locator('dialog.ql').evaluate(async d => {
+      const grab = d.querySelector('.ql-grab');
+      const send = type =>
+        grab.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 7, clientY: d.getBoundingClientRect().top + 9 }),
+        );
+      grab.click();
+      await new Promise(r => setTimeout(r, 60));
+      send('pointerdown');
+      await new Promise(r => setTimeout(r, 400));
+      send('pointerup');
+      return { open: d.open, opacity: getComputedStyle(d).opacity };
+    });
+    expect(state).toEqual({ open: true, opacity: '1' });
+  });
+});
+
+test('on a laptop with a touch screen a tap opens the sheet and a mouse click opens the story', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true });
+  // Touch emulation reports a coarse main pointer; such a laptop reports its trackpad.
+  await page.addInitScript(() => {
+    const real = matchMedia.bind(window);
+    window.matchMedia = q => (/pointer: *fine/.test(q) ? real('all') : real(q));
+  });
+  await page.goto('/');
+  await page.locator('a.piece').first().tap();
+  await expect(page.locator('dialog.ql.sheet')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.ql')).toBeHidden();
+  await page.locator('a.piece').first().click();
+  await expect(page).toHaveURL(/\/work\//);
+  await page.close();
+});
+
+test('the request story ends with the token on its way to the ledger', async ({ page }) => {
+  await page.goto('/work/spillway');
+  const story = page.locator('[data-request-story]');
+  await story.locator('li').last().locator('strong').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(story).toHaveAttribute('data-step', '5');
+  await expect
+    .poll(() => story.locator('.token').evaluate(t => t.getAttribute('transform').match(/[\d.]+/g).map(n => Math.round(n))))
+    .toEqual([170, 184]);
+});
+
+test('a second quick press does not cancel the late answer', async ({ page }) => {
+  await page.goto('/');
+  const said = await page.locator('.ms button').evaluate(async btn => {
+    const seen = [];
+    new MutationObserver(() => seen.push(btn.nextElementSibling.textContent)).observe(btn.nextElementSibling, { childList: true });
+    btn.click();
+    await new Promise(r => setTimeout(r, 80));
+    btn.click();
+    await new Promise(r => setTimeout(r, 400));
+    return seen;
+  });
+  expect(said).toEqual(['That was on time.', 'That was 200 ms late. Press again.']);
 });
 
 test('200 milliseconds answers late, then on time', async ({ page }) => {

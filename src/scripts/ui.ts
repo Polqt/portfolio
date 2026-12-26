@@ -126,13 +126,19 @@ function quickLook() {
     cancelAnimationFrame(sheet.raf);
     sheet.raf = 0;
     leaving = false;
+    // With reduced motion the way out is a fade, and catching the sheet calls that off too.
+    anim?.cancel();
+    anim = null;
+  };
+  // The part hanging below the screen edge is only there for pulling up. `y` is how far it is already down.
+  const measure = (y: number) => {
+    tall = innerHeight - dlg.getBoundingClientRect().top + y;
+    dlg.toggleAttribute('data-scrolls', dlg.scrollHeight > dlg.clientHeight + 1);
   };
   const fade = (from: number, to: number) =>
     dlg.animate({ opacity: [from, to] }, { duration: DUR.state, easing: 'ease', fill: 'both' });
   const rise = () => {
-    // The part hanging below the screen edge is only there for pulling up.
-    tall = innerHeight - dlg.getBoundingClientRect().top;
-    dlg.toggleAttribute('data-scrolls', dlg.scrollHeight > dlg.clientHeight + 1);
+    measure(0);
     scrim = dlg.animate({ opacity: [0, 1] }, { duration: 1, fill: 'both', pseudoElement: '::backdrop' });
     scrim.pause();
     sheet.to([calm.matches ? tall : 0], true);
@@ -146,6 +152,11 @@ function quickLook() {
     else if (away) (anim = fade(1, 0)).onfinish = () => dlg.close();
     else sheet.to([0], true);
   };
+  addEventListener('resize', () => {
+    if (!dlg.open || !dlg.classList.contains('sheet')) return;
+    measure(sheet.x[0]!);
+    if (leaving) sheet.to([tall + 80]);
+  });
   const dragSheet = () => {
     let id = -1;
     let moved = false;
@@ -198,7 +209,7 @@ function quickLook() {
   };
   dragSheet();
 
-  const open = (a: HTMLAnchorElement, animate: boolean) => {
+  const open = (a: HTMLAnchorElement, animate: boolean, touch = animate && !fine.matches) => {
     const clone = coverOf(a);
     if (!clone) return;
     src = a;
@@ -211,7 +222,6 @@ function quickLook() {
       Object.assign(document.createElement('span'), { className: 'muted', textContent: a.dataset.line }),
       read,
     );
-    const touch = animate && !fine.matches;
     dlg.classList.toggle('sheet', touch);
     dlg.showModal();
     parallaxFor(clone);
@@ -240,12 +250,14 @@ function quickLook() {
       if (e.detail && e.clientY < dlg.getBoundingClientRect().top) close();
     } else if (t === dlg || t.closest('.cv')) close();
   });
-  // No hover to preview with, so a tap shows the cover first. Without script it is a plain link.
+  // No hover to preview with, so a tap shows the cover first, also on a laptop with a touch screen.
+  // Without script it is a plain link.
   document.addEventListener('click', e => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a.piece');
-    if (!a || fine.matches || !e.detail || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const tap = !fine.matches || (e as PointerEvent).pointerType === 'touch';
+    if (!a || !tap || !e.detail || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    open(a, true);
+    open(a, true, true);
   });
   // Escape and Space are keyboard-initiated, so no animation.
   document.addEventListener('keydown', e => {
@@ -354,6 +366,7 @@ function lateness() {
   let late = true;
   let timer = 0;
   const answer = (was: boolean) => {
+    clearTimeout(timer);
     tip.textContent = was ? 'That was 200 ms late. Press again.' : 'That was on time.';
     // Keep it on screen wherever the phrase happened to wrap.
     tip.style.translate = '';
@@ -371,7 +384,8 @@ function lateness() {
     delete btn.dataset.hit;
     const was = late;
     late = !late;
-    if (was) timer = window.setTimeout(answer, 200, true);
+    // Not kept in `timer`: a second press must not cancel an answer already on its way.
+    if (was) setTimeout(answer, 200, true);
     else answer(false);
   };
   btn.addEventListener('pointerdown', e => e.button === 0 && press());

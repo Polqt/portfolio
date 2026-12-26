@@ -28,7 +28,7 @@ Shape plus text, never colour alone: filled dot = shipped, half dot = in progres
 - `--ease: cubic-bezier(0.23, 1, 0.32, 1)`, UI under 300ms, transform and opacity.
 - Discoveries, not features: pointer lens, hover preview, Quick Look (Space or context menu), command menu, the phone sheet, and "200 milliseconds" in the bio, which answers late and then on time.
 - One cover, one object: the hover preview grows into the story's cover, and shrinks back on return.
-- Touch has no hover, so a tap on a project row opens Quick Look as a bottom sheet: drag or flick down, Escape, or tap above to close.
+- Touch has no hover, so a tap on a project row (also on a laptop with a touch screen) opens Quick Look as a bottom sheet: drag or flick down, Escape, or tap above to close.
 - The command menu opens and moves without animation. Section headings show only for the full list; a search is one filtered list.
 - Scroll stories (`src/scripts/story.ts`, `.scrolly`; `RequestStory.astro` for Spillway, `SessionStory.astro` for Tallyo): the page scrolls normally and a sticky drawing shows the step being read. Reversible, finished without script, no pinning library. Only where a sequence needs explaining.
 - The ghost pointer is one recurring character, labelled `agent`, and lives only inside demos.
